@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Piano de poche</title>
+<title>Pocket piano</title>
 <style>
 :root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
 @media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
@@ -29,21 +29,21 @@ li button { padding:4px 14px; }
 footer { margin-top:40px; color:var(--quiet); font-size:13px; }
 </style>
 <main>
-  <h1>Piano de poche</h1>
-  <p id="state" role="status">Chargement du piano…</p>
-  <canvas id="roll" aria-label="Notes du morceau. Cliquer pour se déplacer."></canvas>
+  <h1>Pocket piano</h1>
+  <p id="state" role="status">Loading the piano…</p>
+  <canvas id="roll" aria-label="Notes of the piece. Click to move to a point."></canvas>
   <div class="bar">
-    <button class="main" id="make" disabled>Composer 30 secondes</button>
-    <button id="play" disabled>Écouter</button>
-    <a id="midi" hidden>Télécharger le MIDI</a>
+    <button class="main" id="make" disabled>Compose 30 seconds</button>
+    <button id="play" disabled>Play</button>
+    <a id="midi" hidden>Download the MIDI</a>
   </div>
   <div class="set">
     <label>Style <select id="composer"></select></label>
-    <label>Version du modèle <select id="checkpoint"></select></label>
-    <label>Audace : <span id="tv">0,95</span> <input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="0.95"></label>
+    <label>Model version <select id="checkpoint"></select></label>
+    <label>Boldness: <span id="tv">0.95</span> <input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="0.95"></label>
   </div>
-  <section id="past" hidden><h2>Morceaux de cette session</h2><ol id="list"></ol></section>
-  <footer>Son : Salamander Grand Piano, Alexander Holm, CC BY 3.0. Les MIDI sont gardés dans model/pieces.</footer>
+  <section id="past" hidden><h2>Pieces of this session</h2><ol id="list"></ol></section>
+  <footer>Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The MIDI files are kept in model/pieces.</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id), say = t => $('state').textContent = t;
@@ -78,12 +78,12 @@ const position = () => playing ? Math.min(offset + Math.max(audio.currentTime - 
 function stop() {
   offset = position(); playing = false;
   voices.forEach(v => { try { v.stop(); } catch {} }); voices = [];
-  $('play').textContent = 'Écouter';
+  $('play').textContent = 'Play';
 }
 async function play(from = 0) {
   stop(); await audio.resume();
   offset = from; startedAt = audio.currentTime + .08; playing = true; next = 0;
-  $('play').textContent = 'Arrêter'; schedule();
+  $('play').textContent = 'Stop'; schedule();
 }
 function schedule() {                 // hands notes to the audio clock a little ahead of time
   if (!playing) return;
@@ -120,7 +120,7 @@ async function info() {
   const r = await (await fetch('/api/info')).json();
   if (r.error) throw Error(r.error);
   const chosen = $('checkpoint').value, style = $('composer').value;
-  $('checkpoint').replaceChildren(new Option('La plus récente', ''), ...r.checkpoints.map(n => new Option(n.replace('.safetensors', '').replace(/\/step0*(\d+)/, ', étape $1'), n)));
+  $('checkpoint').replaceChildren(new Option('Newest', ''), ...r.checkpoints.map(n => new Option(n.replace('.safetensors', '').replace(/\/step0*(\d+)/, ', step $1'), n)));
   $('checkpoint').value = r.checkpoints.includes(chosen) ? chosen : '';
   if (!$('composer').options.length) {
     const names = [...r.composers].sort((a, b) => a.localeCompare(b));
@@ -130,31 +130,31 @@ async function info() {
 }
 $('make').onclick = async () => {
   if (busy) return;
-  busy = true; $('make').disabled = true; audio.resume(); stop(); say('Composition en cours…');
+  busy = true; $('make').disabled = true; audio.resume(); stop(); say('Composing…');
   try {
     const seed = Math.floor(Math.random() * 1e6), q = new URLSearchParams({ seed, composer: $('composer').value, checkpoint: $('checkpoint').value, temperature: $('temperature').value });
     const p = await (await fetch('/api/generate?' + q)).json();
     if (p.error) throw Error(p.error);
-    p.title = `${pretty($('composer').value)}, n° ${seed}`;
+    p.title = `${pretty($('composer').value)}, no. ${seed}`;
     show(p);
     const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button');
-    t.textContent = p.title; b.textContent = 'Écouter'; b.onclick = () => { show(p); play(); };
+    t.textContent = p.title; b.textContent = 'Play'; b.onclick = () => { show(p); play(); };
     li.append(t, b); $('list').prepend(li); $('past').hidden = false;
     if (p.notes.length) play();
     info().catch(() => {});
-  } catch (e) { say('La composition a échoué : ' + e.message); }
+  } catch (e) { say('The composition failed: ' + e.message); }
   busy = false; $('make').disabled = false;
 };
 $('play').onclick = () => playing ? stop() : play(offset >= total() - .1 ? 0 : offset);
 $('roll').onclick = e => { if (piece) { const r = $('roll').getBoundingClientRect(); play(Math.max(0, Math.min((e.clientX - r.left - 10) / (r.width - 20), 1)) * total()); } };
-$('temperature').oninput = e => $('tv').textContent = (+e.target.value).toFixed(2).replace('.', ',');
+$('temperature').oninput = e => $('tv').textContent = (+e.target.value).toFixed(2);
 draw();
 (async function begin() {
   try {
     if (!ready) { await loadPiano(); ready = true; }
-    await info(); $('make').disabled = false; say('Prêt.');
+    await info(); $('make').disabled = false; say('Ready.');
   } catch (e) {
-    say(ready ? 'Pas encore de modèle sauvegardé. Nouvel essai dans 20 secondes.' : 'Les sons du piano sont introuvables dans model/piano.');
+    say(ready ? 'No saved model yet. Next try in 20 seconds.' : 'The piano sounds are missing from model/piano.');
     setTimeout(begin, 20000);
   }
 })();

@@ -2,7 +2,7 @@
 
   python check_samples.py runs/base-7M/step0096189.safetensors
 
-Results go to out/check_samples.json. The 3 pieces closest to the real medians go to out/matin/.
+Results go to out/check_samples.json. The 3 pieces closest to the real medians go to out/best/.
 These numbers find broken pieces. They do not measure beauty.
 """
 import argparse
@@ -100,7 +100,7 @@ if __name__ == "__main__":
     report = {name: {"pieces": len(g), **summary(g), "too_repetitive": sum(x["repetition"] > limit for x in g),
                      "under_60_notes": sum(x["notes"] < 60 for x in g)} for name, g in groups.items()}
     best = sorted(pieces, key=lambda x: x["distance"])[:3]
-    folder = HERE / "out" / "matin"
+    folder = HERE / "out" / "best"
     folder.mkdir(parents=True, exist_ok=True)
     for x in best:
         notes = next(n for t, s, n in made if (t, s) == (x["temperature"], x["seed"]))

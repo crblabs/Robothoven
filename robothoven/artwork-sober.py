@@ -27,7 +27,7 @@ grid = ''.join(f'<rect x="{X(4*i):.1f}" y="60" width="1" height="332" fill="{IVO
 html = f'''<style>@font-face{{font-family:C;font-weight:500;src:url(data:font/woff2;base64,{f(500,0)})}}@font-face{{font-family:C;font-weight:600;src:url(data:font/woff2;base64,{f(600,0)})}}body{{margin:0}}</style>
 <svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg"><rect width="{W}" height="{H}" fill="{BG}"/>{grid}{''.join(o)}
 <text x="600" y="520" text-anchor="middle" font-family="C" font-weight="600" font-size="126" letter-spacing="-1" fill="{IVORY}">Robothoven</text>
-<text x="603" y="575" text-anchor="middle" font-family="C" font-weight="500" font-size="30" letter-spacing="1" fill="{GOLD}">Pièces pour piano, composées par une machine</text></svg>'''
+<text x="603" y="575" text-anchor="middle" font-family="C" font-weight="500" font-size="30" letter-spacing="1" fill="{GOLD}">Piano pieces, composed by a machine</text></svg>'''
 with sync_playwright() as q:
     b = q.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'); g = b.new_page(viewport={'width': W, 'height': H})
     g.set_content(html); g.evaluate('document.fonts.ready'); g.wait_for_timeout(300)
