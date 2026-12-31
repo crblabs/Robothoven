@@ -15,6 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Portrait of Beethoven, half painting, half robot">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/footer.css">
 <style>
 :root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
 @media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
@@ -48,7 +49,7 @@ button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
 .menu .home { color:var(--ink); font-size:20px; margin-right:auto; }
 .menu a[aria-current] { color:var(--ink); box-shadow:inset 0 -2px var(--felt); }
 [hidden] { display:none !important; }
-footer { margin-top:40px; color:var(--quiet); font-size:13px; }
+.notes { margin-top:40px; color:var(--quiet); font-size:13px; }
 </style>
 <main>
   <nav class="menu" aria-label="Robothoven">
@@ -78,8 +79,12 @@ footer { margin-top:40px; color:var(--quiet); font-size:13px; }
     <label>Boldness: <span id="tv">1.05</span> <input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="1.05"></label>
   </div>
   <section id="past" hidden><h2>Pieces from this visit</h2><ol id="list"></ol></section>
-  <footer>Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The music is composed on your device, by a model with 7 million parameters. If you vote, we store the piece, its settings and a random visit number. <a href="privacy">Privacy</a>. <a href="https://github.com/crblabs/Robothoven">Code on GitHub</a>. <button id="forget" hidden>Stop linking my votes on this device</button></footer>
+  <p class="notes">Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The music is composed on your device, by a model with 7 million parameters. If you vote, we store the piece, its settings and a random visit number. <button id="forget" hidden>Stop linking my votes on this device</button></p>
 </main>
+<footer class="site"><div>
+  <p>Robothoven, a personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+</div></footer>
 <script type="module">
 const $ = id => document.getElementById(id), say = t => $('state').textContent = t;
 const audio = new AudioContext(), out = audio.createDynamicsCompressor(), samples = [];

@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Privacy · Robothoven</title>
+<link rel="stylesheet" href="/footer.css">
 <style>
 :root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
 @media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
@@ -60,6 +61,10 @@ button:disabled { opacity:.45; cursor:default; }
   </div>
   <p class="quiet">Last updated: 31 December 2026.</p>
 </main>
+<footer class="site"><div>
+  <p>Robothoven, a personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+</div></footer>
 <script type="module">
 const $ = id => document.getElementById(id), say = t => { $('done').textContent = t; $('done').hidden = false; };
 let device = null;

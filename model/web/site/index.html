@@ -17,6 +17,7 @@
 <meta property="og:image:alt" content="Portrait of Beethoven, half painting, half robot">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="hero.jpg">
+<link rel="stylesheet" href="/footer.css">
 <style>
 @font-face { font-family:Title; src:url(title.woff2) format('woff2'); font-display:swap; }
 :root { color-scheme:dark; --bg:#000; --ink:#f1e9d8; --quiet:#b3aa99; --red:#8e2320; --metal:#2b2f34; }
@@ -42,7 +43,7 @@ h1 { font-size:clamp(54px, 9vw, 96px); letter-spacing:-.01em; }
 :focus-visible { outline:3px solid var(--ink); outline-offset:-8px; }
 .about { max-width:720px; margin:0 auto; padding:48px 20px 24px; }
 .about h2 { font-size:32px; margin-bottom:12px; }
-footer { max-width:720px; margin:0 auto; padding:0 20px 56px; color:var(--quiet); font-size:14px; }
+.credit { color:var(--quiet); font-size:14px; }
 @media (max-width:640px) {
   header { height:44svh; min-height:300px; }
   header img { object-fit:cover; object-position:50% 30%; }
@@ -66,7 +67,11 @@ footer { max-width:720px; margin:0 auto; padding:0 20px 56px; color:var(--quiet)
     <p>AIs that write text are everywhere, and it is hard to tell how good they are. Music speaks to everyone: a few seconds are enough to feel whether a model has understood something.</p>
     <p>Robothoven is not meant to satisfy a music lover. It shows how far a small model can go: 7 million parameters, trained in 5 hours on a laptop. A language model guesses the next word. This one guesses the next note. The result is sometimes beautiful, sometimes clumsy.</p>
     <p>Everything runs in your browser, free and without an account.</p>
+    <p class="credit">Portrait after Joseph Karl Stieler, 1820.</p>
   </section>
 </main>
-<footer>A personal project by Matthieu Corbeau. Portrait after Joseph Karl Stieler, 1820. <a href="https://github.com/crblabs/Robothoven">Code on GitHub</a>. <a href="privacy">Privacy</a></footer>
+<footer class="site"><div>
+  <p>Robothoven, a personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+</div></footer>
 </html>
