@@ -1,5 +1,7 @@
 # Work by others
 
+The MIT licence of this project does not cover the files below. Each keeps the licence of its source.
+
 | Files | Source | Licence |
 | --- | --- | --- |
 | `model/piano/*.mp3` | Salamander Grand Piano, Alexander Holm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

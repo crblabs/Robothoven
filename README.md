@@ -24,5 +24,10 @@ A small transformer that writes piano music note by note, and the site where it 
 2. Run `python build.py` in `prep/`. It writes `data/prepared/`, and stops if all its processes together pass 12 GB (`prep/guard.py`).
 3. Run `python train.py` in `model/`. `model/README.md` has the commands. Every run starts with a memory limit (`model/guard.py`).
 
+## Licence
+
+The code of this project is under the [MIT licence](LICENSE). Work by others keeps its own licence: the piano sounds
+(CC BY 3.0), the font (SIL Open Font License 1.1) and the 1820 painting (public domain). `THIRD_PARTY.md` has the list.
+The datasets are not included and have their own licences, which forbid commercial use.
+
 The portrait at the top is a montage made from Joseph Karl Stieler's painting of Beethoven (1820, public domain).
-The licences of the sounds, the font and the pictures are in `THIRD_PARTY.md`.
