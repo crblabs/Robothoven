@@ -11,18 +11,19 @@ function widen(half) {                      // float16 to float32
   return out;
 }
 
-export async function loadModel(wasm, info, blob) {
+export const loadModel = async (wasm, info, blob) => (await load(wasm, info, widen(new Uint16Array(blob)))).step;
+// weights: float32, at the offsets of info.tensors. `context` is the longest passage, in tokens.
+export async function load(wasm, info, weights, context = CONTEXT) {
   const { layers, dim, heads, hidden, norm, ffn, position, mixer, qk_norm } = info.config, hd = dim / heads;
   if (norm !== 'rms' || ffn !== 'swiglu' || position !== 'rope' || mixer !== 'attention' || !qk_norm) throw Error('variante non prise en charge');
-  const weights = widen(new Uint16Array(blob)), cacheSize = layers * CONTEXT * dim;
-  const scratch = 7 * dim + 2 * hidden + CONTEXT + 8, base = 131072;
-  const sizes = [weights.length, CONTEXT * hd, cacheSize, cacheSize, scratch, VOCAB, layers * 8];
+  const cacheSize = layers * context * dim, scratch = 7 * dim + 2 * hidden + context + 8, base = 131072;
+  const sizes = [weights.length, context * hd, cacheSize, cacheSize, scratch, VOCAB, layers * 8, layers * dim];
   let at = base; const place = sizes.map(n => { const here = at; at += Math.ceil(n / 4) * 16; return here; });
   const memory = new WebAssembly.Memory({ initial: Math.ceil(at / 65536) + 1 });
   const { exports } = (await WebAssembly.instantiate(wasm, { env: { memory } })).instance ?? {};
-  const [W, CS, K, V, TMP, OUT, PTR] = place, f32 = new Float32Array(memory.buffer), u32 = new Uint32Array(memory.buffer);
+  const [W, CS, K, V, TMP, OUT, PTR, ALL] = place, f32 = new Float32Array(memory.buffer), u32 = new Uint32Array(memory.buffer);
   f32.set(weights, W / 4);
-  for (let p = 0; p < CONTEXT; p++) for (let i = 0; i < hd / 2; i++) {
+  for (let p = 0; p < context; p++) for (let i = 0; i < hd / 2; i++) {
     const angle = p * 10000 ** (-i / (hd / 2));
     f32[CS / 4 + p * hd + i] = Math.cos(angle); f32[CS / 4 + p * hd + hd / 2 + i] = Math.sin(angle);
   }
@@ -30,9 +31,10 @@ export async function loadModel(wasm, info, blob) {
   const parts = ['norm1', 'mixer.qkv', 'mixer.q_norm', 'mixer.k_norm', 'mixer.down', 'norm2', 'ffn.up', 'ffn.down'];
   for (let l = 0; l < layers; l++) parts.forEach((p, i) => u32[PTR / 4 + l * 8 + i] = ptr(`blocks.${l}.${p}.weight`));
   const embed = ptr('embed.weight'), last = ptr('norm.weight');
-  return (token, pos) => {
-    exports.step(token, pos, layers, dim, heads, hidden, VOCAB, CONTEXT, embed, last, PTR, CS, K, V, TMP, OUT);
-    return f32.subarray(OUT / 4, OUT / 4 + VOCAB);
+  const run = (token, pos, all) => exports.step(token, pos, layers, dim, heads, hidden, VOCAB, context, embed, last, PTR, CS, K, V, TMP, OUT, all);
+  return {
+    step: (token, pos) => { run(token, pos, 0); return f32.subarray(OUT / 4, OUT / 4 + VOCAB); },       // scores of the next token
+    trace: (token, pos) => { run(token, pos, ALL); return f32.subarray(ALL / 4, ALL / 4 + layers * dim); },   // output of every block
   };
 }
 

@@ -38,10 +38,11 @@ static void rope(f *x, const f *cs, int half) {        // cs: half cosines, then
   }
 }
 
+// trace: if not 0, receives the output of every block. The scores of the next token are skipped then: the judges do not use them.
 // w: per block, 8 pointers: norm1, qkv, q_norm, k_norm, down, norm2, up, ffn down
 __attribute__((export_name("step")))
 void step(int token, int pos, int layers, int dim, int heads, int hidden, int vocab, int context,
-          const f *embed, const f *last_norm, const f **w, const f *cs, f *keys, f *values, f *tmp, f *logits) {
+          const f *embed, const f *last_norm, const f **w, const f *cs, f *keys, f *values, f *tmp, f *logits, f *trace) {
   const int hd = dim / heads;
   f *x = tmp, *h = x + dim, *qkv = h + dim, *y = qkv + 3 * dim, *up = y + dim, *score = up + 2 * hidden;
   for (int i = 0; i < dim; i++) x[i] = embed[token * dim + i];
@@ -78,7 +79,9 @@ void step(int token, int pos, int layers, int dim, int heads, int hidden, int vo
     }
     matvec(h, w[7], up, dim, hidden);
     for (int i = 0; i < dim; i++) x[i] += h[i];
+    if (trace) for (int i = 0; i < dim; i++) trace[l * dim + i] = x[i];
   }
+  if (trace) return;
   rms(h, x, last_norm, dim);
   matvec(logits, embed, h, vocab, dim);
 }

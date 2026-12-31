@@ -35,6 +35,8 @@ option, optgroup { font:500 17px/1.4 Grotesk, Helvetica, Arial, sans-serif; lett
 #state { margin:-8px 0 0; color:var(--quiet); min-height:1.5em; }
 .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .row p { margin:0; flex:1 1 100%; color:var(--quiet); }
+#judge b { display:block; font-size:22px; line-height:1.2; letter-spacing:-.02em; }
+#judge p { margin:4px 0 0; color:var(--quiet); }
 #past h2 { font-size:26px; margin-bottom:12px; }
 ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:16px 12px; }
 li button { display:block; width:100%; padding:0; background:none; font-size:15px; font-weight:500; } li button:hover { background:none; text-decoration:underline; }
@@ -63,13 +65,14 @@ li canvas { display:block; width:100%; aspect-ratio:1; margin-bottom:6px; }
       <button id="dislike" aria-pressed="false">I don’t like it</button>
       <p id="voted" role="status"></p>
     </div>
+    <div id="judge" role="status" hidden><b></b><p></p></div>
     <div class="row" id="link" hidden>
       <p>Link your votes together on this device? We keep a random number on it, without your name. <a href="privacy">Learn more</a></p>
       <button id="yes">Yes</button> <button id="no">No</button>
     </div>
     <div class="row" id="keep" hidden><a class="button" id="midi" download>Download the MIDI</a><button id="save">Save the poster</button></div>
     <section id="past" hidden><h2>Pieces from this visit</h2><ol id="list"></ol></section>
-    <p class="notes">Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The music is composed on your device. If you vote, we store the piece, its settings and a random visit number. <button id="forget" hidden>Stop linking my votes on this device</button></p>
+    <p class="notes">Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The music is composed and judged on your device. If you vote, we store the piece, its settings and a random visit number. <button id="forget" hidden>Stop linking my votes on this device</button></p>
   </section>
 </main>
 <footer class="site"><div>
@@ -176,9 +179,24 @@ function showVote(note = '') {
   $('vote').hidden = !piece?.notes.length || composing; $('voted').textContent = note;
   $('like').setAttribute('aria-pressed', piece?.vote === 1); $('dislike').setAttribute('aria-pressed', piece?.vote === -1);
 }
+const jury = new Worker('jury.js', { type: 'module' }), pieces = new Map();
+const heard = (p, verdict) => { if (p) { p.verdict = verdict; showJudge(); } };
+jury.onmessage = ({ data }) => heard(pieces.get(data.seed), data);
+jury.onerror = () => pieces.forEach(p => p.verdict ?? heard(p, { error: 'this browser cannot run the judge' }));
+// The opinion comes after the vote: seen before, it would change the vote. On real recordings the judge says 0.92 or
+// more three times out of four; half of the pieces of this model get less than 0.07. It names a composer only from 0.5.
+function showJudge() {
+  const p = piece, v = p?.verdict, [title, text] = !p?.seen ? ['What does the judge think?', 'A second AI listens to each piece. Vote first, then you will see its opinion.']
+    : !v ? ['The judge is listening…', '']
+    : v.error ? ['The judge is not available.', 'Its opinion could not be computed on this device.']
+    : v.real === null ? ['Too short for the judge.', '']
+    : [v.real < .5 ? 'Not fooled: the judge hears a machine.' : v.real < .9 ? 'The judge hesitates: human or machine?' : 'Fooled: the judge hears a human composer.',
+      v.best >= .5 && v.name !== 'other' ? `The style reminds it of ${v.name}. The judge is an AI too, and it can be wrong.` : 'It recognizes no clear composer.'];
+  $('judge').hidden = !p?.notes.length || composing; $('judge').firstChild.textContent = title; $('judge').lastChild.textContent = text;
+}
 async function vote(value, again = false) {           // a second press removes the vote
   const p = piece, before = p.vote ?? 0;
-  p.id ??= random();
+  p.id ??= random(); p.seen = true; showJudge();
   p.vote = before === value && !again ? 0 : value; $('like').disabled = $('dislike').disabled = true; showVote();
   let note = p.vote ? 'Thanks, your vote is saved.' : 'Vote removed.';
   try {
@@ -203,7 +221,7 @@ function show(p) {
   stop(); offset = 0; waiting = false; piece = p;
   $('play').disabled = !p.notes.length; $('keep').hidden = composing || !p.notes.length;
   if (!composing) { p.url ??= URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid'; say(`${p.title} · ${p.notes.length} notes`); }
-  dress(); showVote(); draw();
+  dress(); showVote(); showJudge(); draw();
 }
 const composer = new Worker('composer.js', { type: 'module' });
 let resolveReady, rejectReady, begun = 0;
@@ -228,7 +246,8 @@ function finish() {
   c.width = c.height = 320; c.style.background = ground(p.last); arcs(c.getContext('2d'), p.notes, { x: 160, y: 160, r: 150, total: total(), top: reach(p.notes), inner: .28 });
   t.textContent = `${p.last} ${p.seed}`; b.setAttribute('aria-label', `Play ${p.title}`); b.onclick = () => { if (!busy) { show(p); play(); } };
   p.mark = document.createElement('span'); t.append(p.mark);
-  b.append(c, t); li.append(b); $('list').prepend(li); $('past').hidden = false; showVote();
+  b.append(c, t); li.append(b); $('list').prepend(li); $('past').hidden = false; showVote(); showJudge();
+  pieces.set(p.seed, p); jury.postMessage({ seed: p.seed, notes: p.notes });
   if (p.notes.length && (resume || fresh)) play(offset); else draw();
 }
 $('make').onclick = () => {
