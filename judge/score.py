@@ -17,7 +17,7 @@ from tokenizer import read_notes
 
 
 class Scorer:
-    def __init__(self, composer_file=P.HERE / "out/composer.safetensors", real_file=P.HERE / "out/real.safetensors"):
+    def __init__(self, composer_file=P.HERE / "out/composer-v2.safetensors", real_file=P.HERE / "out/real-v2.safetensors"):
         self.composer, self.composer_meta = load(composer_file)
         self.real, self.real_meta = load(real_file)
 
