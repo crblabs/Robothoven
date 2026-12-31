@@ -107,9 +107,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    guard.start(limit_gb=8, cache_gb=1)
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=8000)
     port = p.parse_args().port
+    guard.start(limit_gb=8, cache_gb=1)
     print(f"http://127.0.0.1:{port}", flush=True)
     HTTPServer(("127.0.0.1", port), Handler).serve_forever()

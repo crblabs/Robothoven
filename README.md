@@ -5,13 +5,21 @@ A small transformer that writes piano music note by note, and the site where it 
 
 - `model/`: the model, its training code (MLX, for Apple silicon) and a local page to try it. See `model/README.md`.
 - `model/web/`: the site, the WebAssembly engine that runs the model in the browser, and the Worker that receives votes.
+- `prep/`: turns the datasets into the note store used for training: cleaning, duplicates, and train, validation and test splits.
 - `robothoven/`: scripts for the artwork.
 
 ## What is not here
 
-- **Datasets and prepared data.** Download MAESTRO v3 from <https://magenta.tensorflow.org/datasets/maestro>,
-  then run `model/prepare.py`.
+- **Datasets and prepared data.** See below how to make them again.
 - **Trained weights, runs, logs and generated pieces.**
 - **Keys and the real Worker configuration.** `model/web/wrangler.example.jsonc` shows what the Worker needs and how to deploy it.
+
+## Train it
+
+1. Download these datasets into `data/`, in the folders that `prep/config.py` names. All three are CC BY-NC-SA 4.0:
+   [PianoCoRe 1.0](https://zenodo.org/records/19186016), [MAESTRO v3](https://magenta.tensorflow.org/datasets/maestro)
+   and the metadata of [ASAP](https://github.com/fosfrancesco/asap-dataset).
+2. Run `python build.py` in `prep/`. It writes `data/prepared/`.
+3. Run `python train.py` in `model/`. `model/README.md` has the commands. Every run starts with a memory limit (`model/guard.py`).
 
 The licences of the sounds, the font and the pictures are in `THIRD_PARTY.md`.

@@ -54,7 +54,6 @@ def compose(model, composer, seed, seconds=30, temperature=0.95, top_p=0.95, max
 
 
 if __name__ == "__main__":
-    guard.start(limit_gb=8, cache_gb=1)
     p = argparse.ArgumentParser()
     p.add_argument("weights")
     p.add_argument("--composer", default="Beethoven,_Ludwig_van")
@@ -64,6 +63,7 @@ if __name__ == "__main__":
     p.add_argument("--top-p", type=float, default=0.95)
     p.add_argument("--out", default="out")
     a = p.parse_args()
+    guard.start(limit_gb=8, cache_gb=1)
     weights, meta = mx.load(a.weights, return_metadata=True)
     model = Model(Config(**json.loads(meta["config"])))
     model.load_weights(list(weights.items()))

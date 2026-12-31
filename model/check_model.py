@@ -6,6 +6,8 @@ import mlx.core as mx
 from model import FFNS, NORMS, POSITIONS, SIZES, Model
 from tokenizer import VOCAB
 
+mx.set_default_device(mx.cpu)              # GPU rounding exceeds the tight limit below
+
 variants = [{}] + [{"ffn": f} for f in FFNS] + [{"norm": n} for n in NORMS] \
     + [{"position": p} for p in sorted(POSITIONS)] + [{"qk_norm": False}]
 x = mx.random.randint(0, VOCAB, (1, 40))

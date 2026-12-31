@@ -44,7 +44,7 @@ p.add_argument("--run", help="name of a tracked run")
 p.add_argument("--every", type=float, default=900, help="seconds between two evaluations")
 p.add_argument("--resume", action="store_true")
 p.add_argument("--composer", default="Beethoven,_Ludwig_van", help="composer of the samples")
-p.add_argument("--limit-gb", type=float, default=24, help="the run stops itself above this memory")
+p.add_argument("--limit-gb", type=float, default=24, help="memory limit of this process")
 a = p.parse_args()
 guard.start(limit_gb=a.limit_gb, cache_gb=2)
 
