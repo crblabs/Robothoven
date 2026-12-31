@@ -12,7 +12,6 @@ A small transformer that writes piano music note by note, and the site where it 
 - **Datasets and prepared data.** Download MAESTRO v3 from <https://magenta.tensorflow.org/datasets/maestro>,
   then run `model/prepare.py`.
 - **Trained weights, runs, logs and generated pieces.**
-- **Keys and the Worker configuration.** The Worker needs a D1 database `DB` (`model/web/schema.sql`), a secret `KEY`
-  and, if wanted, a rate limiter `LIMIT`.
+- **Keys and the real Worker configuration.** `model/web/wrangler.example.jsonc` shows what the Worker needs and how to deploy it.
 
 The licences of the sounds, the font and the pictures are in `THIRD_PARTY.md`.

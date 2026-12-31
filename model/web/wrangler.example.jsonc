@@ -1,0 +1,17 @@
+// Copy to wrangler.jsonc (ignored by git) and fill in the database id.
+//   npx wrangler d1 create robothoven-votes --jurisdiction eu
+//   npx wrangler d1 execute robothoven-votes --remote --file schema.sql
+//   npx wrangler secret put KEY          // the owner's key: private link /#cle=<KEY>
+//   npx wrangler deploy
+// The site also needs model.bin and model.json (see export.py) and the piano sounds in site/piano/.
+{
+  "name": "robothoven",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "site", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "robothoven-votes", "database_id": "<id>" }],
+  // At most 30 votes a minute from one address. The address is never stored.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 30, "period": 60 } }],
+  // Every night, votes older than 12 months lose their visit and device numbers.
+  "triggers": { "crons": ["17 3 * * *"] }
+}
