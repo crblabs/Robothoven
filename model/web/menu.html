@@ -1,0 +1,13 @@
+<!-- Shared menu, first child of <main>. aria-current="page" goes on the link of the page itself.
+     Uses the page's own --ink, --quiet and --felt. -->
+<style>
+.menu { display:flex; gap:20px; align-items:baseline; margin:0 0 24px; }
+.menu a { padding:10px 0; color:var(--quiet); font-size:16px; text-decoration:none; }
+.menu .home { color:var(--ink); font-size:20px; margin-right:auto; }
+.menu a[aria-current] { color:var(--ink); box-shadow:inset 0 -2px var(--felt); }
+</style>
+<nav class="menu" aria-label="Robothoven">
+  <a class="home" href="/">Robothoven</a>
+  <a href="/compositeur" aria-current="page">Le Compositeur</a>
+  <a href="/automate/">L’Automate</a>
+</nav>

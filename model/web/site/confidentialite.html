@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Confidentialité · Robothoven</title>
+<style>
+:root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
+@media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 ui-serif, Georgia, serif; }
+main { max-width:660px; margin:0 auto; padding:clamp(20px, 5vw, 40px) 20px 64px; }
+h1 { font-size:34px; font-weight:500; line-height:1.2; margin:12px 0 20px; letter-spacing:-.01em; }
+h2 { font-size:20px; font-weight:600; margin:36px 0 6px; }
+p, ul { margin:0 0 12px; } ul { padding-left:20px; } li { margin-bottom:6px; }
+a { color:var(--felt); overflow-wrap:anywhere; }
+button { font:inherit; padding:12px 20px; border-radius:4px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:2px solid var(--felt); outline-offset:2px; }
+.box { border:1px solid var(--line); border-radius:4px; background:var(--roll); padding:16px 18px; margin:16px 0; }
+.box p:last-child { margin:0; } #number { font-family:ui-monospace, monospace; font-size:14px; overflow-wrap:anywhere; }
+.quiet { color:var(--quiet); font-size:15px; }
+</style>
+<main>
+  <a href="/">Retour à Robothoven</a>
+  <h1>Confidentialité</h1>
+  <p>Robothoven compose la musique directement sur ton appareil. Tu peux écouter et télécharger des morceaux sans compte, et sans que nous enregistrions quoi que ce soit sur toi. Seuls les avis « J’aime » et « Je n’aime pas » sont conservés.</p>
+
+  <h2>Qui est responsable</h2>
+  <p>Matthieu Corbeau, joignable à <a href="mailto:matthieu.corbeau@crblabs.com">matthieu.corbeau@crblabs.com</a>. Robothoven est un projet personnel et non commercial.</p>
+
+  <h2>Ce que nous enregistrons quand tu donnes un avis</h2>
+  <ul>
+    <li>Ton avis, avec les notes du morceau, le style, l’audace et la version du modèle.</li>
+    <li>La date et l’heure, à la minute près.</li>
+    <li>Un numéro de visite, tiré au hasard à chaque ouverture de la page. Il n’est pas gardé sur ton appareil.</li>
+    <li>Seulement si tu réponds « Oui » : un numéro d’appareil, tiré au hasard et gardé dans ton navigateur, qui relie tes avis d’une visite à l’autre.</li>
+  </ul>
+  <p>Nous n’enregistrons ni ton nom, ni ton adresse e-mail, ni ton adresse IP, ni le modèle de ton appareil.</p>
+
+  <h2>Pourquoi, et sur quelle base</h2>
+  <p>Ces avis servent à comprendre quels morceaux plaisent, à comparer les avis d’une visite ou d’un appareil à l’autre, et à améliorer le modèle. L’enregistrement de l’avis et du numéro de visite repose sur notre intérêt légitime à améliorer Robothoven. Le numéro d’appareil repose sur ton consentement, que tu peux retirer à tout moment.</p>
+
+  <h2>Combien de temps</h2>
+  <p>Le numéro de visite et le numéro d’appareil sont effacés de notre base au bout de 12 mois. L’avis et le morceau restent, sans rien qui les relie à toi. Dans ton navigateur, le numéro d’appareil reste jusqu’à ce que tu l’effaces.</p>
+
+  <h2>Qui y a accès</h2>
+  <p>Le responsable du site, et Cloudflare, qui l’héberge pour nous. La base des avis est stockée dans l’Union européenne. Cloudflare est une société américaine : si des données sortent de l’Union, son contrat prévoit les clauses contractuelles types de la Commission européenne. Rien n’est vendu ni utilisé pour de la publicité.</p>
+  <p>Pour afficher le site et le protéger des robots, Cloudflare traite ton adresse IP et peut déposer un cookie technique de sécurité. Quand tu donnes un avis, ton adresse sert aussi, pendant une minute, à limiter le nombre d’envois.</p>
+
+  <h2>Tes droits</h2>
+  <p>Tu peux demander à consulter, corriger ou effacer tes données, en limiter l’usage, les recevoir dans un format réutilisable ou t’opposer à leur utilisation, en écrivant à l’adresse ci-dessus. Joins ton numéro d’appareil : sans lui, nous ne pouvons pas savoir quels avis sont les tiens. Tu peux aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+  <div class="box">
+    <p id="none">Aucun numéro d’appareil n’est gardé dans ce navigateur.</p>
+    <div id="some" hidden>
+      <p>Ton numéro d’appareil : <span id="number"></span></p>
+      <p><button id="erase">Effacer mes avis et ce numéro</button></p>
+    </div>
+    <p id="done" role="status" hidden></p>
+  </div>
+  <p class="quiet">Dernière mise à jour : 31 décembre 2026.</p>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id), say = t => { $('done').textContent = t; $('done').hidden = false; };
+let device = null;
+try { device = localStorage.getItem('appareil'); } catch {}
+if (device && device !== 'non') { $('none').hidden = true; $('some').hidden = false; $('number').textContent = device; }
+$('erase').onclick = async () => {
+  $('erase').disabled = true;
+  try {
+    const r = await fetch('/api/forget', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device }) });
+    if (!r.ok) throw Error(r.status);
+    const { erased } = await r.json();
+    localStorage.setItem('appareil', 'non'); $('some').hidden = true;
+    say(erased > 1 ? `C’est fait : ${erased} avis effacés, et le numéro aussi.` : erased ? 'C’est fait : 1 avis effacé, et le numéro aussi.' : 'C’est fait : aucun avis n’était relié à ce numéro, qui est effacé.');
+  } catch { $('erase').disabled = false; say('L’effacement a échoué. Réessaie dans un instant, ou écris-nous.'); }
+};
+</script>
+</html>

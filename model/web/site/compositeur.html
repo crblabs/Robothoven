@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Le Compositeur · Robothoven</title>
+<meta name="description" content="Des pièces de 30 secondes pour piano, composées par une machine.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robothoven.crblabs.com/compositeur">
+<meta property="og:title" content="Le Compositeur · Robothoven">
+<meta property="og:description" content="Des pièces de 30 secondes pour piano, composées par une machine.">
+<meta property="og:image" content="https://robothoven.crblabs.com/portrait.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Portrait de Beethoven, moitié peinture, moitié robot">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
+@media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 ui-serif, Georgia, serif; }
+main { max-width:860px; margin:0 auto; padding:clamp(20px, 5vw, 40px) 20px 64px; }
+h1 { font-size:30px; line-height:1.2; font-weight:500; margin:0; letter-spacing:-.01em; }
+#state { color:var(--quiet); margin:4px 0 28px; min-height:1.5em; }
+canvas { display:block; width:100%; height:clamp(220px, 40vh, 340px); background:var(--roll); border:1px solid var(--line); border-radius:4px; cursor:pointer; }
+.bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:16px 0 28px; }
+button { font:inherit; padding:12px 20px; border-radius:4px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
+button.main { background:var(--felt); border-color:var(--felt); color:var(--paper); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:2px solid var(--felt); outline-offset:2px; }
+a { color:var(--felt); }
+.set { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px; border-top:1px solid var(--line); padding-top:20px; }
+label { display:block; color:var(--quiet); font-size:14px; }
+select, input { width:100%; font:inherit; color:var(--ink); background:var(--roll); border:1px solid var(--line); border-radius:4px; padding:8px; margin-top:4px; }
+input[type=range] { padding:0; accent-color:var(--felt); }
+h2 { font-size:18px; font-weight:600; margin:36px 0 4px; }
+ol { list-style:none; margin:0; padding:0; }
+li { display:flex; gap:12px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:8px 0; }
+li button { padding:4px 14px; }
+.vote { display:flex; gap:12px; align-items:center; margin:-12px 0 28px; }
+.vote button { flex:none; }
+#forget { padding:0; border:0; font-size:inherit; color:var(--felt); text-decoration:underline; }
+.vote p { margin:0; color:var(--quiet); font-size:14px; }
+button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+.menu { display:flex; gap:20px; align-items:baseline; margin:0 0 24px; }
+.menu a { padding:10px 0; color:var(--quiet); font-size:16px; text-decoration:none; }
+.menu .home { color:var(--ink); font-size:20px; margin-right:auto; }
+.menu a[aria-current] { color:var(--ink); box-shadow:inset 0 -2px var(--felt); }
+[hidden] { display:none !important; }
+footer { margin-top:40px; color:var(--quiet); font-size:13px; }
+</style>
+<main>
+  <nav class="menu" aria-label="Robothoven">
+    <a class="home" href="/">Robothoven</a>
+    <a href="/compositeur" aria-current="page">Le Compositeur</a>
+    <a href="/automate/">L’Automate</a>
+  </nav>
+  <h1>Compose un morceau de piano</h1>
+  <p id="state" role="status">Chargement…</p>
+  <canvas id="roll" aria-label="Notes du morceau. Cliquer pour se déplacer."></canvas>
+  <div class="bar">
+    <button class="main" id="make" disabled>Composer 30 secondes</button>
+    <button id="play" disabled>Écouter</button>
+    <a id="midi" download hidden>Télécharger le MIDI</a>
+  </div>
+  <div class="vote" id="vote" hidden>
+    <button id="like" aria-pressed="false">J’aime</button>
+    <button id="dislike" aria-pressed="false">Je n’aime pas</button>
+    <p id="voted" role="status"></p>
+  </div>
+  <div class="vote" id="link" hidden>
+    <p>Relier tes avis entre eux sur cet appareil ? On y garde un numéro tiré au hasard, sans ton nom. <a href="confidentialite">En savoir plus</a></p>
+    <button id="yes">Oui</button> <button id="no">Non</button>
+  </div>
+  <div class="set">
+    <label>Style <select id="composer"></select></label>
+    <label>Audace : <span id="tv">1,05</span> <input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="1.05"></label>
+  </div>
+  <section id="past" hidden><h2>Morceaux de cette session</h2><ol id="list"></ol></section>
+  <footer>Son : Salamander Grand Piano, Alexander Holm, CC BY 3.0. La musique est composée sur ton appareil, par un modèle de 7 millions de paramètres. Si tu donnes ton avis, on enregistre le morceau, ses réglages et un numéro de visite tiré au hasard. <a href="confidentialite">Confidentialité</a>. <button id="forget" hidden>Ne plus relier mes avis sur cet appareil</button></footer>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id), say = t => $('state').textContent = t;
+const audio = new AudioContext(), out = audio.createDynamicsCompressor(), samples = [];
+out.connect(audio.destination);
+let composing = false, waiting = false, piece = null, startedAt = 0, offset = 0, playing = false, voices = [], next = 0, busy = false;
+const pretty = n => n.replace(/^([^,]+),_(.*)$/, '$2 $1').replaceAll('_', ' ');
+
+async function loadPiano() {
+  const base = { C: 0, 'D#': 3, 'F#': 6, A: 9 }, jobs = [];
+  for (let octave = 0; octave <= 8; octave++) for (const [k, s] of Object.entries(base)) {
+    const pitch = 12 * (octave + 1) + s;
+    if (pitch < 21 || pitch > 108) continue;
+    jobs.push(fetch(`piano/${k.replace('#', 's')}${octave}.mp3`).then(r => { if (!r.ok) throw Error(); return r.arrayBuffer(); })
+      .then(b => audio.decodeAudioData(b)).then(buffer => samples.push({ pitch, buffer })));
+  }
+  await Promise.all(jobs);
+}
+function strike([start, length, pitch, velocity], when, skip) {
+  const s = samples.reduce((a, b) => Math.abs(b.pitch - pitch) < Math.abs(a.pitch - pitch) ? b : a);
+  const source = audio.createBufferSource(), tone = audio.createBiquadFilter(), gain = audio.createGain();
+  const rate = 2 ** ((pitch - s.pitch) / 12), end = when + Math.max(length - skip, .05), loud = .6 * (velocity / 127) ** 1.7 + .02;
+  source.buffer = s.buffer; source.playbackRate.value = rate;
+  tone.type = 'lowpass'; tone.frequency.value = 900 + 13000 * (velocity / 127) ** 1.8;   // soft notes are darker
+  gain.gain.setValueAtTime(loud, when); gain.gain.setValueAtTime(loud, end); gain.gain.exponentialRampToValueAtTime(.0001, end + .25);
+  source.connect(tone).connect(gain).connect(out);
+  source.start(when, skip * rate); source.stop(end + .3);
+  voices.push(source); source.onended = () => voices = voices.filter(v => v !== source);
+}
+const total = () => piece && !composing ? piece.notes.reduce((t, n) => Math.max(t, n[0] + Math.min(n[1], 3)), 1) : 30;
+const written = () => composing ? piece.notes.at(-1)?.[0] ?? 0 : Infinity;
+const position = () => playing ? Math.min(offset + Math.max(audio.currentTime - startedAt, 0), total()) : offset;
+function stop() {
+  offset = position(); playing = false;
+  voices.forEach(v => { try { v.stop(); } catch {} }); voices = [];
+  $('play').textContent = 'Écouter'; draw();
+}
+async function play(from = 0) {
+  stop(); await audio.resume();
+  offset = from; startedAt = audio.currentTime + .08; playing = true; next = 0;
+  $('play').textContent = 'Arrêter'; schedule(); draw();
+}
+function schedule() {                 // hands notes to the audio clock a little ahead of time
+  if (!playing) return;
+  const now = position();
+  if (now > written() - .4) { stop(); waiting = true; return; }     // caught up with the composer: wait for the end
+  while (next < piece.notes.length && piece.notes[next][0] < now + 1.5) {
+    const n = piece.notes[next++], late = Math.max(offset - n[0], 0);
+    if (n[0] + n[1] > offset) strike(n, Math.max(startedAt + n[0] - offset, audio.currentTime), late);
+  }
+  if (now >= total()) { stop(); offset = 0; } else setTimeout(schedule, 200);
+}
+function draw() {
+  const c = $('roll'), d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'), css = getComputedStyle(document.documentElement);
+  if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const ink = css.getPropertyValue('--ink'), felt = css.getPropertyValue('--felt'), line = css.getPropertyValue('--line');
+  if (piece) {
+    const x = t => 10 + t / total() * (w - 20), y = p => h - 10 - (p - 21) / 87 * (h - 20), now = position();
+    g.fillStyle = line; for (let s = 5; s < total(); s += 5) g.fillRect(x(s), 0, 1, h);
+    for (const [start, length, pitch, velocity] of piece.notes) {
+      const on = now >= start && now < start + length && (playing || offset);
+      g.globalAlpha = on ? 1 : .25 + .65 * velocity / 127; g.fillStyle = on ? felt : ink;
+      g.fillRect(x(start), y(pitch) - 1.5, Math.max(x(start + length) - x(start) - 1, 2), 3);
+    }
+    g.globalAlpha = 1; g.fillStyle = felt; g.fillRect(x(now), 0, 1.5, h);
+  }
+  if (playing) requestAnimationFrame(draw);
+}
+function midi(notes) {                 // same file as write_midi: 1 tick = 1 ms
+  const events = notes.flatMap(([s, d, p, v]) => [[s, 1, p, v], [s + d, 0, p, 0]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = [];
+  const number = n => { const out = [n & 127]; while (n >>= 7) out.unshift(n & 127 | 128); body.push(...out); };
+  let now = 0;
+  for (const [t, on, p, v] of events) { const tick = Math.round(t * 1000); number(tick - now); now = tick; body.push(on ? 0x90 : 0x80, p, v); }
+  body.push(0, 255, 47, 0);
+  const four = n => [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255];
+  return new Blob([new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 244, 77, 84, 114, 107, ...four(body.length), ...body])], { type: 'audio/midi' });
+}
+const random = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+const session = random();              // new at each visit, never written on the device
+let model = '', key = '', device = null, asked = false;
+try {                                  // the owner's private link ends in #cle=...: kept on this device only
+  const given = location.hash.match(/^#cle=([\w-]+)$/);
+  if (given) { localStorage.setItem('cle', given[1]); history.replaceState(null, '', location.pathname); }
+  key = localStorage.getItem('cle') ?? '';
+  const saved = localStorage.getItem('appareil'); asked = saved !== null; device = saved && saved !== 'non' ? saved : null;
+} catch {}
+function showVote(note = '') {
+  $('vote').hidden = !piece?.notes.length || composing; $('voted').textContent = note;
+  $('like').setAttribute('aria-pressed', piece?.vote === 1); $('dislike').setAttribute('aria-pressed', piece?.vote === -1);
+}
+async function vote(value, again = false) {           // a second press removes the vote
+  const p = piece, before = p.vote ?? 0;
+  p.id ??= random();
+  p.vote = before === value && !again ? 0 : value; $('like').disabled = $('dislike').disabled = true; showVote();
+  let note = p.vote ? 'Merci, c’est noté.' : 'Avis retiré.';
+  try {
+    const r = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key && { Authorization: 'Bearer ' + key }) },
+      body: JSON.stringify({ id: p.id, session, device, vote: p.vote, model, composer: p.composer, seed: p.seed, temperature: p.temperature, notes: p.notes.map(([s, d, n, v]) => [Math.round(s * 100), Math.round(d * 100), n, v]) }) });
+    if (!r.ok) throw Error(r.status);
+  } catch { p.vote = before; note = 'Avis non enregistré. Réessaie dans un instant.'; }
+  $('like').disabled = $('dislike').disabled = false;
+  if (p === piece) showVote(note);
+  if (p.vote) showLink();
+  p.mark.textContent = p.vote === 1 ? ' · aimé' : p.vote === -1 ? ' · pas aimé' : '';
+}
+function link(choice) {                 // the visitor's answer, kept so that it is asked once
+  device = choice ? random() : null; asked = true; showLink();
+  try { localStorage.setItem('appareil', device ?? 'non'); } catch {}
+}
+function showLink() { $('link').hidden = asked; $('forget').hidden = !device; }
+$('yes').onclick = () => { link(true); if (piece?.vote) vote(piece.vote, true); };
+$('no').onclick = () => link(false); $('forget').onclick = () => link(false); $('forget').hidden = !device;
+$('like').onclick = () => vote(1); $('dislike').onclick = () => vote(-1);
+function show(p) {
+  stop(); offset = 0; waiting = false; piece = p;
+  $('play').disabled = !p.notes.length; $('midi').hidden = composing || !p.notes.length;
+  if (!composing) { p.url ??= URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid'; say(`${p.title} · ${p.notes.length} notes`); }
+  showVote(); draw();
+}
+const composer = new Worker('composer.js', { type: 'module' });
+let resolveReady, rejectReady, begun = 0;
+const modelReady = new Promise((ok, no) => { resolveReady = ok; rejectReady = no; });
+composer.onerror = () => rejectReady(Error('ce navigateur ne peut pas faire tourner le modèle'));
+composer.onmessage = ({ data }) => {
+  if (data.progress !== undefined) { if (!composing) say(`Téléchargement du modèle : ${Math.round(data.progress * 100)} %`); }
+  else if (data.ready) { model = data.model; resolveReady(data.ready); }
+  else if (data.error) { if (composing) { composing = busy = false; $('make').disabled = false; stop(); say('La composition a échoué : ' + data.error); } else rejectReady(Error(data.error)); }
+  else if (data.notes) {
+    piece.notes.push(...data.notes); $('play').disabled = false;
+    const t = written(), rate = t / ((performance.now() - begun) / 1000);
+    if (!playing && !waiting && !offset && t > 3 && rate > 1.3) play();        // fast enough to play while composing
+    if (!playing) draw();
+  } else if (data.done) finish();
+};
+function finish() {
+  const p = piece, resume = waiting, fresh = !playing && !offset; composing = busy = false; waiting = false; $('make').disabled = false;
+  p.url = URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('midi').hidden = !p.notes.length; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid';
+  say(`${p.title} · ${p.notes.length} notes`);
+  const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button');
+  t.textContent = p.title; b.textContent = 'Écouter'; b.onclick = () => { if (!busy) { show(p); play(); } };
+  p.mark = document.createElement('span'); t.append(p.mark);
+  li.append(t, b); $('list').prepend(li); $('past').hidden = false; showVote();
+  if (p.notes.length && (resume || fresh)) play(offset); else draw();
+}
+$('make').onclick = () => {
+  if (busy) return;
+  busy = true; $('make').disabled = true; audio.resume();
+  const seed = Math.floor(Math.random() * 1e6), name = $('composer').selectedOptions[0].text;
+  const settings = { seed, composer: +$('composer').value, temperature: +$('temperature').value };
+  composing = true; begun = performance.now();
+  show({ title: `${name}, n° ${seed}`, notes: [], ...settings }); say('Composition en cours…');
+  composer.postMessage(settings);
+};
+$('play').onclick = () => playing ? stop() : play(offset >= total() - .1 ? 0 : offset);
+$('roll').onclick = e => { if (piece) { const r = $('roll').getBoundingClientRect(); play(Math.max(0, Math.min((e.clientX - r.left - 10) / (r.width - 20), 1)) * total()); } };
+$('temperature').oninput = e => $('tv').textContent = (+e.target.value).toFixed(2).replace('.', ',');
+addEventListener('resize', draw); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+draw();
+try {
+  const [composers] = await Promise.all([modelReady, loadPiano().catch(() => { throw Error('sons du piano introuvables'); })]);
+  const names = Object.keys(composers).sort((a, b) => a.localeCompare(b));
+  $('composer').replaceChildren(...names.map(n => new Option(pretty(n), composers[n])));
+  $('composer').value = composers[names.find(n => n.startsWith('Beethoven')) ?? names[0]];
+  $('make').disabled = false; say('Prêt.');
+} catch (e) { say(`Le chargement a échoué : ${e.message}. Recharge la page pour réessayer.`); }
+</script>
+</html>

@@ -1,0 +1,39 @@
+# Data: the dataset licences do not allow sharing it here
+data/
+datasets/
+*.mid
+*.midi
+*.npy
+*.npz
+tokens/
+
+# Trained weights
+*.safetensors
+model/web/site/model.bin
+model/web/site/model.json
+
+# Runs, logs and generated audio
+runs/
+out/
+pieces/
+backup-*/
+results.jsonl
+*.log
+*.wav
+trackio/
+
+# Secrets and local settings
+.env*
+.dev.vars*
+*.pem
+*.key
+.wrangler/
+wrangler.toml
+wrangler.json*
+
+# Tools
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.DS_Store

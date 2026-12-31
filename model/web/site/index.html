@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Robothoven</title>
+<script>/* the owner's private link used to open here */ if (location.hash.startsWith('#cle=')) location.replace('/compositeur' + location.hash);</script>
+<meta name="description" content="Que peut faire une IA générative toute simple ? Joue avec un petit modèle qui compose du piano, et comprends comment il marche.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robothoven.crblabs.com/">
+<meta property="og:title" content="Robothoven">
+<meta property="og:description" content="Que peut faire une IA générative toute simple ? Joue avec un petit modèle qui compose du piano, et comprends comment il marche.">
+<meta property="og:image" content="https://robothoven.crblabs.com/portrait.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Portrait de Beethoven, moitié peinture, moitié robot">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="hero.jpg">
+<style>
+@font-face { font-family:Title; src:url(title.woff2) format('woff2'); font-display:swap; }
+:root { color-scheme:dark; --bg:#000; --ink:#f1e9d8; --quiet:#b3aa99; --red:#8e2320; --metal:#2b2f34; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 ui-serif, Georgia, serif; }
+a { color:inherit; }
+header { position:relative; display:grid; align-items:end; height:clamp(330px, 58svh, 640px); }
+header img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:50% 0; }
+header::after { content:""; position:absolute; inset:45% 0 -1px; background:linear-gradient(transparent, var(--bg) 92%); }
+.words { position:relative; z-index:1; text-align:center; padding:0 20px; }
+h1, h2 { font-family:Title, Georgia, serif; font-weight:600; line-height:1.05; margin:0; }
+h1 { font-size:clamp(54px, 9vw, 96px); letter-spacing:-.01em; }
+.words b { display:block; font-weight:600; }
+.words p { font-size:clamp(18px, 2.2vw, 22px); line-height:1.4; margin:10px auto 0; max-width:32em; text-wrap:balance; }
+.doors { display:grid; grid-template-columns:1fr 1fr; margin-top:32px; }
+.doors a { display:flex; flex-direction:column; align-items:flex-start; padding:36px 40px 40px; text-decoration:none; }
+.doors a:first-child { background:var(--red); align-items:flex-end; text-align:right; }
+.doors a:last-child { background:var(--metal); }
+.doors h2 { font-size:clamp(32px, 4vw, 46px); }
+.doors p { margin:10px 0 22px; max-width:25em; }
+.go { margin-top:auto; border-bottom:2px solid; padding-bottom:3px; font-weight:600; }
+.doors a:hover .go { border-bottom-width:4px; padding-bottom:1px; }
+:focus-visible { outline:3px solid var(--ink); outline-offset:-8px; }
+.about { max-width:720px; margin:0 auto; padding:48px 20px 24px; }
+.about h2 { font-size:32px; margin-bottom:12px; }
+footer { max-width:720px; margin:0 auto; padding:0 20px 56px; color:var(--quiet); font-size:14px; }
+@media (max-width:640px) {
+  header { height:44svh; min-height:300px; }
+  header img { object-fit:cover; object-position:50% 30%; }
+  .doors { grid-template-columns:1fr; margin-top:24px; }
+  .doors a, .doors a:first-child { align-items:flex-start; text-align:left; padding:24px 20px 26px; }
+  .doors p { margin:6px 0 16px; }
+}
+</style>
+<header>
+  <img src="hero.jpg" width="2000" height="1000" alt="Portrait de Beethoven, moitié peinture, moitié robot">
+  <div class="words"><h1>Robothoven</h1></div>
+</header>
+<main>
+  <div class="words"><p><b>Que peut faire une IA générative toute simple ?</b> Ici, elle compose du piano, et tu entends tout de suite si c’est réussi.</p></div>
+  <nav class="doors" aria-label="Choisir une partie">
+    <a href="/compositeur"><h2>Le Compositeur</h2><p>Choisis un style, règle l’audace du modèle et écoute ce qu’il invente en 30 secondes.</p><span class="go">Jouer avec le modèle</span></a>
+    <a href="/automate/"><h2>L’Automate</h2><p>Suis une note dans la machine, en 8 petites étapes, et vois à quoi sert chaque algorithme.</p><span class="go">Comprendre l’IA</span></a>
+  </nav>
+  <section class="about">
+    <h2>Pourquoi la musique ?</h2>
+    <p>Les IA qui écrivent du texte sont partout, et leur qualité est difficile à juger. La musique, elle, parle à tout le monde : quelques secondes suffisent pour sentir si un modèle a saisi quelque chose.</p>
+    <p>Robothoven ne cherche pas à combler un mélomane. Il montre jusqu’où va un petit modèle : 7 millions de paramètres, entraînés en 5 heures sur un ordinateur portable. Comme un modèle de langage devine le mot suivant, il devine la note suivante. Le résultat est parfois beau, parfois bancal.</p>
+    <p>Tout se passe dans ton navigateur, gratuitement et sans compte.</p>
+  </section>
+</main>
+<footer>Projet personnel de Matthieu Corbeau. Portrait d’après Joseph Karl Stieler, 1820. <a href="confidentialite">Confidentialité</a></footer>
+</html>
