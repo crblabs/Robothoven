@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+import guard
 from config import BEETHOVEN, OUT
 
 TEXT = """# Prepared piano data
@@ -106,6 +107,7 @@ Limits:
 
 The scripts are in `prep/`. A full build takes about three minutes with 12 processes. It waits while a
 `train.py` process runs, and it keeps the file `.BUSY` here while it works.
+It stops itself when its processes use more than 12 GB together (`guard.py`).
 
 ```bash
 cd prep
@@ -172,4 +174,5 @@ def main():
 
 
 if __name__ == "__main__":
+    guard.start(limit_gb=4)
     main()

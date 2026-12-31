@@ -7,7 +7,8 @@ import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor
 
-from config import OUT, WORKERS
+import guard
+from config import LIMIT_GB, OUT, WORKERS
 
 
 def busy_processes():
@@ -25,11 +26,12 @@ def busy_processes():
 
 @contextlib.contextmanager
 def busy(step):
-    """Wait until no training runs, then keep data/prepared/.BUSY while the step runs."""
+    """Wait until no training runs, then start the memory guard and keep data/prepared/.BUSY while the step runs."""
     while found := busy_processes():
         print("waiting for:", found, flush=True)
         time.sleep(30)
     flag = OUT / ".BUSY"
+    guard.start(LIMIT_GB, clean_up=lambda: flag.unlink(missing_ok=True))
     flag.write_text(f"{step} pid {os.getpid()}\n")
     start = time.time()
     try:

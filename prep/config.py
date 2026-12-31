@@ -12,6 +12,7 @@ OUT = DATA / "prepared"
 
 SEED = 20261230
 WORKERS = 12  # this Mac has 18 cores: leave some free
+LIMIT_GB = 12  # memory of the build and all its workers together, see guard.py
 
 # One note = 8 bytes, in four parallel arrays. Times are in milliseconds.
 FIELDS = {"onset": "uint32", "duration": "uint16", "pitch": "uint8", "velocity": "uint8"}

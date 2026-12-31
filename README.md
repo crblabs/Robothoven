@@ -19,7 +19,7 @@ A small transformer that writes piano music note by note, and the site where it 
 1. Download these datasets into `data/`, in the folders that `prep/config.py` names. All three are CC BY-NC-SA 4.0:
    [PianoCoRe 1.0](https://zenodo.org/records/19186016), [MAESTRO v3](https://magenta.tensorflow.org/datasets/maestro)
    and the metadata of [ASAP](https://github.com/fosfrancesco/asap-dataset).
-2. Run `python build.py` in `prep/`. It writes `data/prepared/`.
+2. Run `python build.py` in `prep/`. It writes `data/prepared/`, and stops if all its processes together pass 12 GB (`prep/guard.py`).
 3. Run `python train.py` in `model/`. `model/README.md` has the commands. Every run starts with a memory limit (`model/guard.py`).
 
 The licences of the sounds, the font and the pictures are in `THIRD_PARTY.md`.

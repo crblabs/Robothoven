@@ -89,6 +89,9 @@ class NoteWindows:
 if __name__ == "__main__":
     import time
 
+    import guard
+
+    guard.start(limit_gb=4)
     data = NoteWindows("train", 512, transpose=5, tempo=0.1, velocity=10)
     print(f"{len(data.rows):,} performances, {len(data.epoch_windows(0)):,} windows in one epoch")
     start = time.time()
