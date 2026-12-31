@@ -1,7 +1,7 @@
 # Style judge
 
 Two judges read a passage of 10 to 30 seconds, note by note. Both start from the trained 7M generator, which
-already knows a lot about music, and learn a new last layer on top of it.
+already knows a lot about music. They get a new last layer, and all their weights are trained further.
 
 - `composer`: who wrote this? 19 composers, plus `other`. "Sounds like Beethoven" is one of its answers.
 - `real`: real recording, or generated piece?
