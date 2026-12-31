@@ -27,11 +27,10 @@
 .cap span { display:block; }
 #play { flex:none; min-height:54px; background:#fff; min-width:8em; text-align:center; pointer-events:auto; }
 .desk { padding:28px var(--gutter) 44px; display:flex; flex-direction:column; gap:22px; }
-#picks { display:flex; flex-wrap:wrap; gap:0 22px; min-height:2.3em; font-size:clamp(34px, 4vw, 52px); }
-#picks button { min-height:44px; padding:0; background:none; color:#767676; font-size:inherit; font-weight:800; line-height:1.14; letter-spacing:-.04em; }
-#picks button:hover, #picks button[aria-pressed=true] { color:var(--ink); }
 label { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 16px; font-weight:700; }
-select { flex:1 1 200px; font:500 17px/1.2 Grotesk, Helvetica, Arial, sans-serif; color:var(--ink); background:#ececec; border:0; border-radius:0; min-height:48px; padding:0 14px; }
+.style { display:block; }
+select { display:block; width:100%; margin-top:8px; font:800 clamp(24px, 2.6vw, 34px)/1.2 Grotesk, Helvetica, Arial, sans-serif; letter-spacing:-.03em; color:var(--ink); background:#ececec; border:0; border-radius:0; min-height:64px; padding:0 14px; text-overflow:ellipsis; }
+option, optgroup { font:500 17px/1.4 Grotesk, Helvetica, Arial, sans-serif; letter-spacing:0; } optgroup { font-weight:700; }
 #make { width:100%; font-size:27px; font-weight:800; letter-spacing:-.025em; padding:24px; }
 #state { margin:-8px 0 0; color:var(--quiet); min-height:1.5em; }
 .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
@@ -42,7 +41,7 @@ li button { display:block; width:100%; padding:0; background:none; font-size:15p
 li canvas { display:block; width:100%; aspect-ratio:1; margin-bottom:6px; }
 .notes { margin:auto 0 0; padding-top:12px; color:var(--quiet); font-size:14px; }
 #forget { min-height:0; padding:0; background:none; font-size:inherit; font-weight:500; text-decoration:underline; }
-@media (max-width:800px) { .stay { position:relative; height:min(118vw, 640px); } .desk { padding-top:24px; } }
+@media (max-width:800px) { .stay { position:relative; height:min(94vw + 160px, 860px); } .desk { padding-top:24px; } }
 </style>
 <nav class="menu" aria-label="Robothoven">
   <a class="home" href="/">Robothoven</a>
@@ -55,8 +54,7 @@ li canvas { display:block; width:100%; aspect-ratio:1; margin-bottom:6px; }
     <div class="cap"><h1 id="name">Compose a piano piece</h1><button id="play" disabled>Play</button></div>
   </div></section>
   <section class="desk" aria-label="Settings">
-    <div id="picks" role="group" aria-label="Style"></div>
-    <label>All styles <select id="composer"></select></label>
+    <label class="style">Style <select id="composer"></select></label>
     <div><label for="temperature">Boldness <span id="tv">1.05</span></label><input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="1.05"></div>
     <button class="main" id="make" disabled>Compose 30 seconds</button>
     <p id="state" role="status">Loading…</p>
@@ -80,7 +78,7 @@ li canvas { display:block; width:100%; aspect-ratio:1; margin-bottom:6px; }
   <nav aria-label="About this site"><a href="/composer">The Composer</a><a href="/automaton/">The Automaton</a><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
 </div></footer>
 <script type="module">
-import { FEATURED, arcs, fit, ground, moment, rings, surname } from './poster.js';
+import { FEATURED, arcs, fit, ground, moment, reach, rings, surname } from './poster.js';
 const $ = id => document.getElementById(id), say = t => $('state').textContent = t;
 const audio = new AudioContext(), out = audio.createDynamicsCompressor(), samples = [];
 out.connect(audio.destination);
@@ -131,12 +129,13 @@ function schedule() {                 // hands notes to the audio clock a little
   }
   if (now >= total()) { stop(); offset = 0; } else setTimeout(schedule, 200);
 }
-let loaded = 0;                         // part of the model already downloaded
-const layout = (w, h) => { const r = Math.min(w * .45, (h - 170) / 2); return { x: w / 2, y: (h - 130) / 2, r }; };
+let edge = 72, loaded = 0;                         // part of the model already downloaded
+const layout = (w, h) => { const r = Math.min(w * .465, (h - 150) / 2); return { x: w / 2, y: (h - 130) / 2, r }; };
 const clock = t => `0:${String(Math.floor(t)).padStart(2, '0')}`;
 function draw() {
-  const { g, w, h } = fit($('roll')), now = position();
-  if (piece) arcs(g, piece.notes, { ...layout(w, h), total: total(), now }); else rings(g, { ...layout(w, h), part: loaded });
+  const { g, w, h } = fit($('roll')), now = position(), goal = reach(piece?.notes ?? []);
+  edge = playing ? edge + (goal - edge) * .1 : goal;      // a new highest note makes the wheel shrink gently
+  if (piece) arcs(g, piece.notes, { ...layout(w, h), total: total(), now, top: edge, inner: .28 }); else rings(g, { ...layout(w, h), part: loaded });
   $('play').textContent = (playing ? 'Pause ' : 'Play ') + (piece ? clock(now) : '');
   if (playing) requestAnimationFrame(draw);
 }
@@ -148,7 +147,7 @@ function dress() {                      // colour and title of the poster
 function savePoster() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), p = piece; c.width = 1200; c.height = 1500;
   g.fillStyle = ground(p.last); g.fillRect(0, 0, 1200, 1500);
-  arcs(g, p.notes, { x: 600, y: 610, r: 530, total: total() });
+  arcs(g, p.notes, { x: 600, y: 610, r: 550, total: total(), top: reach(p.notes), inner: .28 });
   g.fillStyle = '#111'; g.letterSpacing = '-4px'; g.font = '800 112px Grotesk, Helvetica, Arial, sans-serif';
   g.fillText(p.last, 56, 1330, 1088); g.fillText(`No. ${p.seed}`, 56, 1436);
   g.letterSpacing = '0px'; g.font = '700 28px Grotesk, Helvetica, Arial, sans-serif'; g.textAlign = 'right'; g.fillText('robothoven.crblabs.com', 1144, 1436);
@@ -226,7 +225,7 @@ function finish() {
   p.url = URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('keep').hidden = !p.notes.length; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid';
   say(`${p.title} · ${p.notes.length} notes`);
   const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button'), c = document.createElement('canvas');
-  c.width = c.height = 320; c.style.background = ground(p.last); arcs(c.getContext('2d'), p.notes, { x: 160, y: 160, r: 144, total: total() });
+  c.width = c.height = 320; c.style.background = ground(p.last); arcs(c.getContext('2d'), p.notes, { x: 160, y: 160, r: 150, total: total(), top: reach(p.notes), inner: .28 });
   t.textContent = `${p.last} ${p.seed}`; b.setAttribute('aria-label', `Play ${p.title}`); b.onclick = () => { if (!busy) { show(p); play(); } };
   p.mark = document.createElement('span'); t.append(p.mark);
   b.append(c, t); li.append(b); $('list').prepend(li); $('past').hidden = false; showVote();
@@ -244,21 +243,16 @@ $('make').onclick = () => {
 $('play').onclick = () => playing ? stop() : play(offset >= total() - .1 ? 0 : offset);
 $('roll').onclick = e => { if (piece) { const r = $('roll').getBoundingClientRect(); const { x, y } = layout(r.width, r.height); play(moment(e.clientX - r.left - x, e.clientY - r.top - y) * total()); } };
 $('save').onclick = savePoster;
-$('composer').onchange = pick;
-function pick() {
-  for (const b of $('picks').children) b.setAttribute('aria-pressed', b.value === $('composer').value);
-  if (!piece) dress();
-}
+$('composer').onchange = () => { if (!piece) dress(); };
 $('temperature').oninput = e => $('tv').textContent = (+e.target.value).toFixed(2);
 new ResizeObserver(() => draw()).observe($('roll'));
 try {
   const [composers] = await Promise.all([modelReady, loadPiano().catch(() => { throw Error('piano sounds not found'); })]);
   const names = Object.keys(composers).sort((a, b) => a.localeCompare(b));
-  $('composer').replaceChildren(...names.map(n => { const o = new Option(pretty(n), composers[n]); o.dataset.name = n; return o; }));
-  $('composer').value = composers[names.find(n => n.startsWith('Beethoven')) ?? names[0]];
   const find = last => names.find(n => n.startsWith(last + ',_Johann_S')) ?? names.find(n => surname(n) === last);
-  $('picks').replaceChildren(...FEATURED.filter(find).map(last => { const b = document.createElement('button'); b.textContent = last; b.value = composers[find(last)]; b.onclick = () => { $('composer').value = b.value; pick(); }; return b; }));
-  loaded = 1; pick(); draw();
+  const known = FEATURED.map(find).filter(Boolean), group = (label, list) => { const g = document.createElement('optgroup'); g.label = label; g.append(...list.map(n => { const o = new Option(pretty(n), composers[n]); o.dataset.name = n; return o; })); return g; };
+  $('composer').replaceChildren(group('Best known', known), group('All the others', names.filter(n => !known.includes(n))));
+  loaded = 1; dress(); draw();
   $('make').disabled = false; say('Ready.');
 } catch (e) { say(`Loading failed: ${e.message}. Reload the page to try again.`); }
 </script>
