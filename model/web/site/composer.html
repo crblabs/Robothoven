@@ -35,8 +35,11 @@ option, optgroup { font:500 17px/1.4 Grotesk, Helvetica, Arial, sans-serif; lett
 #state { margin:-8px 0 0; color:var(--quiet); min-height:1.5em; }
 .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .row p { margin:0; flex:1 1 100%; color:var(--quiet); }
-#judge b { display:block; font-size:22px; line-height:1.2; letter-spacing:-.02em; }
-#judge p { margin:4px 0 0; color:var(--quiet); }
+#judge h2 { font-size:26px; margin-bottom:10px; } #judge h3 { font-size:15px; margin:14px 0 6px; } #judge p { margin:10px 0 0; color:var(--quiet); font-size:15px; }
+#judge ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+#judge .big, #judge li { display:flex; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(var(--ground), var(--ground)) 0 0 / var(--score) 100% no-repeat #ececec; }
+#judge .big { padding:16px 18px; } #judge .big h3 { font-size:clamp(20px, 2vw, 26px); line-height:1.1; letter-spacing:-.025em; margin:0; } #real { font-size:64px; font-weight:800; line-height:1; letter-spacing:-.05em; }
+#judge li { padding:5px 14px; font-size:15px; } #judge summary { padding:10px 0; font-size:15px; font-weight:700; cursor:pointer; }
 #past h2 { font-size:26px; margin-bottom:12px; }
 ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:16px 12px; }
 li button { display:block; width:100%; padding:0; background:none; font-size:15px; font-weight:500; } li button:hover { background:none; text-decoration:underline; }
@@ -65,7 +68,18 @@ li canvas { display:block; width:100%; aspect-ratio:1; margin-bottom:6px; }
       <button id="dislike" aria-pressed="false">I don’t like it</button>
       <p id="voted" role="status"></p>
     </div>
-    <div id="judge" role="status" hidden><b></b><p></p></div>
+    <section id="judge" aria-label="Scores of the judge" hidden>
+      <h2>The judge’s scores</h2>
+      <p id="listening" role="status"></p>
+      <div id="scores" hidden>
+        <div class="big"><h3>Sounds like a real piece</h3><b id="real"></b></div>
+        <p id="rank"></p>
+        <h3>Sounds like…</h3>
+        <ul id="styles"></ul>
+        <details><summary>All the scores</summary><h3>A real piece, part by part</h3><ul id="parts"></ul><h3>Other composers</h3><ul id="others"></ul></details>
+        <p>The judge is a second AI. It is less sure about composers: on real works, it finds the right one half of the time.</p>
+      </div>
+    </section>
     <div class="row" id="link" hidden>
       <p>Link your votes together on this device? We keep a random number on it, without your name. <a href="privacy">Learn more</a></p>
       <button id="yes">Yes</button> <button id="no">No</button>
@@ -183,25 +197,35 @@ const jury = new Worker('jury.js', { type: 'module' }), pieces = new Map();
 const heard = (p, verdict) => { if (p) { p.verdict = verdict; showJudge(); } };
 jury.onmessage = ({ data }) => heard(pieces.get(data.seed), data);
 jury.onerror = () => pieces.forEach(p => p.verdict ?? heard(p, { error: 'this browser cannot run the judge' }));
-// The opinion comes after the vote: seen before, it would change the vote. On real recordings the judge says 0.92 or
-// more three times out of four; half of the pieces of this model get less than 0.07. It names a composer only from 0.5.
+// Realism: three real recordings out of four get 92 or more, half of the pieces of this model get less than 7.
+// Style: on real works, the right composer comes first about half of the time.
+// Where a score stands among 191 Beethoven pieces of this model at boldness 1.05 (percentiles 5, 25, 50, 75 and 95). Other styles are close.
+function rank(x) {
+  const marks = [[0, 0], [.021, 5], [.029, 25], [.067, 50], [.299, 75], [.712, 95], [1, 100]], i = Math.max(1, marks.findIndex(m => x <= m[0])), [a, p] = marks[i - 1], [b, q] = marks[i];
+  const share = Math.round((p + (q - p) * (x - a) / (b - a)) / 5) * 5;
+  return share < 5 ? 'This is one of the lowest scores of this model.' : `That is higher than about ${Math.min(share, 95)}% of the pieces this model writes.`;
+}
 function showJudge() {
-  const p = piece, v = p?.verdict, [title, text] = !p?.seen ? ['What does the judge think?', 'A second AI listens to each piece. Vote first, then you will see its opinion.']
-    : !v ? ['The judge is listening…', '']
-    : v.error ? ['The judge is not available.', 'Its opinion could not be computed on this device.']
-    : v.real === null ? ['Too short for the judge.', '']
-    : [v.real < .5 ? 'Not fooled: the judge hears a machine.' : v.real < .9 ? 'The judge hesitates: human or machine?' : 'Fooled: the judge hears a human composer.',
-      v.best >= .5 && v.name !== 'other' ? `The style reminds it of ${v.name}. The judge is an AI too, and it can be wrong.` : 'It recognizes no clear composer.'];
-  $('judge').hidden = !p?.notes.length || composing; $('judge').firstChild.textContent = title; $('judge').lastChild.textContent = text;
+  const p = piece, v = p?.verdict, score = (name, x) => { const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('b'); t.textContent = name; b.textContent = Math.round(x * 100); li.style.setProperty('--score', x * 100 + '%'); li.append(t, b); return li; };
+  $('judge').hidden = !p?.notes.length || composing;
+  $('scores').hidden = !v?.styles; $('listening').hidden = !!v?.styles;
+  $('listening').textContent = !v ? 'The judge is listening…' : v.error ? 'The scores could not be computed on this device.' : 'This piece is too short for the judge.';
+  if (!v?.styles) return;
+  const asked = v.styles.find(([name]) => name === p.last && !p.other), others = v.styles.filter(s => s !== asked).sort((a, b) => b[1] - a[1]);
+  $('real').textContent = Math.round(v.real * 100); $('real').parentNode.style.setProperty('--score', v.real * 100 + '%');
+  const rows = [asked, ...others].filter(Boolean).map(([name, x]) => score(name === 'other' ? 'Someone else' : name, x));
+  $('rank').textContent = `Out of 100. ${rank(v.real)} Most real recordings get more than 90.`;
+  $('parts').replaceChildren(...v.parts.map((x, i) => score(['Start', v.parts.length > 2 ? 'Middle' : 'End', 'End'][i], x)));
+  $('styles').replaceChildren(...rows.slice(0, 3)); $('others').replaceChildren(...rows.slice(3));
 }
 async function vote(value, again = false) {           // a second press removes the vote
   const p = piece, before = p.vote ?? 0;
-  p.id ??= random(); p.seen = true; showJudge();
+  p.id ??= random(); p.judged ??= !!p.verdict?.styles;            // had the scores been shown before the vote?
   p.vote = before === value && !again ? 0 : value; $('like').disabled = $('dislike').disabled = true; showVote();
   let note = p.vote ? 'Thanks, your vote is saved.' : 'Vote removed.';
   try {
     const r = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(key && { Authorization: 'Bearer ' + key }) },
-      body: JSON.stringify({ id: p.id, session, device, vote: p.vote, model, composer: p.composer, seed: p.seed, temperature: p.temperature, notes: p.notes.map(([s, d, n, v]) => [Math.round(s * 100), Math.round(d * 100), n, v]) }) });
+      body: JSON.stringify({ id: p.id, session, device, vote: p.vote, model, composer: p.composer, seed: p.seed, temperature: p.temperature, judged: p.judged, notes: p.notes.map(([s, d, n, v]) => [Math.round(s * 100), Math.round(d * 100), n, v]) }) });
     if (!r.ok) throw Error(r.status);
   } catch { p.vote = before; note = 'Your vote was not saved. Try again in a moment.'; }
   $('like').disabled = $('dislike').disabled = false;
@@ -254,9 +278,9 @@ $('make').onclick = () => {
   if (busy) return;
   busy = true; $('make').disabled = true; audio.resume();
   const seed = Math.floor(Math.random() * 1e6), name = $('composer').selectedOptions[0].text;
-  const last = surname($('composer').selectedOptions[0].dataset.name), settings = { seed, composer: +$('composer').value, temperature: +$('temperature').value };
+  const last = surname($('composer').selectedOptions[0].dataset.name), other = /^Bach,_(?!Johann_S)/.test($('composer').selectedOptions[0].dataset.name), settings = { seed, composer: +$('composer').value, temperature: +$('temperature').value };
   composing = true; begun = performance.now();
-  show({ title: `${name}, no. ${seed}`, last, notes: [], ...settings }); say('Composing…');
+  show({ title: `${name}, no. ${seed}`, last, other, notes: [], ...settings }); say('Composing…');
   composer.postMessage(settings);
 };
 $('play').onclick = () => playing ? stop() : play(offset >= total() - .1 ? 0 : offset);

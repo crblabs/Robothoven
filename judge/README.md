@@ -39,8 +39,8 @@ human ear yet.
 ## On the site
 
 `../model/web/export_judge.py` writes both judges in 8 bits, and `../model/web/site/judge.js` runs them in the browser with
-the same rules as `score.py`. On 6 reference pieces the probabilities differ by 0.006 at most. The page shows the
-opinion after the visitor's vote, so that it does not change the vote.
+the same rules as `score.py`. On 6 reference pieces the probabilities differ by 0.006 at most. The page shows
+every score, with `real` first. Each vote records whether the scores were visible, because they can influence it.
 
 ## Memory
 

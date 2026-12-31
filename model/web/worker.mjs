@@ -1,7 +1,7 @@
 // Receives the likes of the page. Everything else is served as static files, without this code.
 // A vote holds the piece, its settings and random numbers made by the page: `id` is new for each piece and lets
 // the visitor change or remove the vote, `session` is new at each visit, `device` stays on the device and is
-// sent only by visitors who agreed. No name, address or browser details are stored.
+// sent only by visitors who agreed, `judged` says whether the scores of the judge were shown before the vote. No name, address or browser details are stored.
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const uuid = /^[0-9a-f-]{36}$/;
 const whole = (x, low, high) => Number.isInteger(x) && x >= low && x <= high;
@@ -34,14 +34,14 @@ export default {
     }
     if (!v || !uuid.test(v.id)) return json({ error: 'bad request' }, 400);
     if (v.vote === 0) { await env.DB.prepare('DELETE FROM votes WHERE id = ?').bind(v.id).run(); return json({ ok: true }); }
-    const good = (v.session == null || uuid.test(v.session)) && (v.device == null || uuid.test(v.device)) && (v.vote === 1 || v.vote === -1) && typeof v.model === 'string' && /^[\w./-]{1,80}$/.test(v.model) && whole(v.composer, 4, 63)
+    const good = (v.session == null || uuid.test(v.session)) && (v.device == null || uuid.test(v.device)) && (v.judged == null || typeof v.judged === 'boolean') && (v.vote === 1 || v.vote === -1) && typeof v.model === 'string' && /^[\w./-]{1,80}$/.test(v.model) && whole(v.composer, 4, 63)
       && whole(v.seed, 0, 1e9) && v.temperature >= .5 && v.temperature <= 1.5 && Array.isArray(v.notes) && whole(v.notes.length, 1, 700)
       && v.notes.every(n => Array.isArray(n) && n.length === 4 && whole(n[0], 0, 3000) && whole(n[1], 1, 500) && whole(n[2], 21, 108) && whole(n[3], 1, 127));
     if (!good) return json({ error: 'bad request' }, 400);
     const { n } = await env.DB.prepare('SELECT count(*) n FROM votes WHERE owner = 0').first();
     if (!owner && n >= 20000) return json({ error: 'full' }, 507);
-    await env.DB.prepare(`INSERT INTO votes (id, vote, owner, model, composer, seed, temperature, notes, created, session, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT (id) DO UPDATE SET vote = excluded.vote, session = excluded.session, device = excluded.device`).bind(v.id, v.vote, +owner, v.model, v.composer, v.seed, v.temperature, JSON.stringify(v.notes), new Date().toISOString().slice(0, 16), v.session ?? null, v.device ?? null).run();
+    await env.DB.prepare(`INSERT INTO votes (id, vote, owner, model, composer, seed, temperature, notes, created, session, device, judged) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (id) DO UPDATE SET vote = excluded.vote, session = excluded.session, device = excluded.device`).bind(v.id, v.vote, +owner, v.model, v.composer, v.seed, v.temperature, JSON.stringify(v.notes), new Date().toISOString().slice(0, 16), v.session ?? null, v.device ?? null, v.judged == null ? null : +v.judged).run();
     return json({ ok: true, owner });
   },
   // Once a day: after 12 months, a vote keeps no visit or device number.

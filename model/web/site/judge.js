@@ -56,10 +56,10 @@ export async function loadJudge(wasm, info, blob) {
     return [...shift].map((b, o) => { let s = b; for (let i = 0; i < 2 * dim; i++) s += head[o * 2 * dim + i] * both[i]; return s; });
   };
 }
-// real: does it sound like a real recording? who: one probability per class.
+// real: does it sound like a real recording? parts: the same for each view. who: one probability per class.
 export function judge({ composer, real }, notes) {
   const mean = lists => lists[0].map((_, i) => lists.reduce((s, l) => s + l[i], 0) / lists.length), v = notes.length < 16 ? [] : views(notes);
   if (!v.length) return null;
-  const ask = (j, loud) => mean(v.map(view => softmax(j.run(tokens(view, loud)).map(x => x / j.temperature))));
-  return { real: ask(real, true)[1], who: ask(composer, false) };
+  const ask = (j, loud) => v.map(view => softmax(j.run(tokens(view, loud)).map(x => x / j.temperature))), parts = ask(real, true).map(p => p[1]);
+  return { real: parts.reduce((a, b) => a + b) / parts.length, parts, who: mean(ask(composer, false)) };
 }

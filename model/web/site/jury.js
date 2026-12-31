@@ -1,4 +1,4 @@
-// Background thread: downloads the two judges at the first piece, then gives an opinion on each piece.
+// Background thread: downloads the two judges at the first piece, then scores each piece.
 import { CLASSES, judge, loadJudge } from './judge.js';
 const get = async url => { const r = await fetch(url); if (!r.ok) throw Error(`${url}: ${r.status}`); return r; };
 let ready;
@@ -10,7 +10,7 @@ const start = async () => {
 onmessage = async ({ data: { seed, notes } }) => {
   try {
     ready ??= start();
-    const found = judge(await ready, notes), best = found ? Math.max(...found.who) : 0;
-    postMessage({ seed, real: found?.real ?? null, best, name: found && CLASSES[found.who.indexOf(best)] });
+    const found = judge(await ready, notes);
+    postMessage({ seed, real: found?.real ?? null, parts: found?.parts, styles: found?.who.map((p, i) => [CLASSES[i], p]) });
   } catch (e) { ready = undefined; postMessage({ seed, error: e.message }); }
 };
