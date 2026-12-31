@@ -16,62 +16,92 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Portrait of Beethoven, half painting, half robot">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="hero.jpg">
+<link rel="stylesheet" href="/footer.css">
+<link rel="preload" as="font" type="font/woff2" href="/grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/footer.css">
 <style>
-@font-face { font-family:Title; src:url(title.woff2) format('woff2'); font-display:swap; }
-:root { color-scheme:dark; --bg:#000; --ink:#f1e9d8; --quiet:#b3aa99; --red:#8e2320; --metal:#2b2f34; }
-* { box-sizing:border-box; min-width:0; }
-body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 ui-serif, Georgia, serif; }
-a { color:inherit; }
-header { position:relative; display:grid; align-items:end; height:clamp(330px, 58svh, 640px); }
-header img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:50% 0; }
-header::after { content:""; position:absolute; inset:45% 0 -1px; background:linear-gradient(transparent, var(--bg) 92%); }
-.words { position:relative; z-index:1; text-align:center; padding:0 20px; }
-h1, h2 { font-family:Title, Georgia, serif; font-weight:600; line-height:1.05; margin:0; }
-h1 { font-size:clamp(54px, 9vw, 96px); letter-spacing:-.01em; }
-.words b { display:block; font-weight:600; }
-.words p { font-size:clamp(18px, 2.2vw, 22px); line-height:1.4; margin:10px auto 0; max-width:32em; text-wrap:balance; }
-.doors { display:grid; grid-template-columns:1fr 1fr; margin-top:32px; }
-.doors a { display:flex; flex-direction:column; align-items:flex-start; padding:36px 40px 40px; text-decoration:none; }
-.doors a:first-child { background:var(--red); align-items:flex-end; text-align:right; }
-.doors a:last-child { background:var(--metal); }
-.doors h2 { font-size:clamp(32px, 4vw, 46px); }
-.doors p { margin:10px 0 22px; max-width:25em; }
-.go { margin-top:auto; border-bottom:2px solid; padding-bottom:3px; font-weight:600; }
-.doors a:hover .go { border-bottom-width:4px; padding-bottom:1px; }
-:focus-visible { outline:3px solid var(--ink); outline-offset:-8px; }
-.about { max-width:720px; margin:0 auto; padding:48px 20px 24px; }
-.about h2 { font-size:32px; margin-bottom:12px; }
-.credit { color:var(--quiet); font-size:14px; }
-@media (max-width:640px) {
-  header { height:44svh; min-height:300px; }
-  header img { object-fit:cover; object-position:50% 30%; }
-  .doors { grid-template-columns:1fr; margin-top:24px; }
-  .doors a, .doors a:first-child { align-items:flex-start; text-align:left; padding:24px 20px 26px; }
-  .doors p { margin:6px 0 16px; }
+header { position:relative; overflow:hidden; background:var(--ground); min-height:min(88svh, 860px); display:flex; flex-direction:column; }
+header canvas { position:absolute; inset:0; width:100%; height:100%; }
+header .menu, .words { position:relative; }
+.words { margin-top:auto; padding:0 var(--gutter) 44px; max-width:calc(30em + var(--gutter)); }
+h1 { font-size:clamp(54px, 7vw, 100px); line-height:.92; letter-spacing:-.045em; margin-bottom:18px; }
+.words p { font-size:20px; line-height:1.35; font-weight:500; margin-bottom:24px; }
+.go { display:flex; flex-wrap:wrap; gap:12px; }
+.go .button:not(.main) { background:#fff; }
+.parts { display:grid; grid-template-columns:1fr 1fr; }
+.parts a { padding:44px var(--gutter) 48px; text-decoration:none; }
+.parts a:first-child { background:#4b91ff; } .parts a:last-child { background:#ffc400; }
+.parts h2 { font-size:clamp(36px, 4.4vw, 60px); margin-bottom:12px; }
+.parts p { margin:0; max-width:27em; font-weight:500; }
+.parts a:hover h2 { text-decoration:underline; text-decoration-thickness:5px; text-underline-offset:7px; }
+.about { padding:56px var(--gutter) 60px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap:28px 48px; }
+.about h2 { font-size:clamp(36px, 4.4vw, 60px); }
+.about p:last-child { margin:0; } .about .big { font-size:26px; font-weight:700; line-height:1.15; letter-spacing:-.02em; }
+@media (max-width:800px) {
+  header { min-height:0; } .words { margin-top:min(88vw, 480px); padding-bottom:32px; }
+  .parts { grid-template-columns:1fr; } .parts a { padding-block:30px 34px; }
 }
 </style>
 <header>
-  <img src="hero.jpg" width="2000" height="1000" alt="Portrait of Beethoven, half painting, half robot">
-  <div class="words"><h1>Robothoven</h1></div>
+  <canvas id="art" role="img" aria-label="The opening of Beethoven’s Moonlight Sonata, drawn as arcs"></canvas>
+  <nav class="menu" aria-label="Robothoven">
+    <a class="home" href="/">Robothoven</a>
+    <a href="/composer">Composer</a>
+    <a href="/automaton/">Automaton</a>
+  </nav>
+  <div class="words">
+    <h1>Robothoven</h1>
+    <p>What can a very simple generative AI do? Here it composes piano music, and you hear right away if it works.</p>
+    <div class="go"><a class="button main" href="/composer">Play with the model</a><a class="button" href="/automaton/">Understand the AI</a></div>
+  </div>
 </header>
 <main>
-  <div class="words"><p><b>What can a very simple generative AI do?</b> Here it composes piano music, and you hear right away if it works.</p></div>
-  <nav class="doors" aria-label="Choose a part">
-    <a href="/composer"><h2>The Composer</h2><p>Pick a style, set how bold the model is, and hear what it makes up in 30 seconds.</p><span class="go">Play with the model</span></a>
-    <a href="/automaton/"><h2>The Automaton</h2><p>Follow a note through the machine, in 8 small steps, and see what each algorithm does.</p><span class="go">Understand the AI</span></a>
+  <nav class="parts" aria-label="Choose a part">
+    <a href="/composer"><h2>The Composer</h2><p>Pick a style, set how bold the model is, and hear what it makes up in 30 seconds. Each piece draws its own poster.</p></a>
+    <a href="/automaton/"><h2>The Automaton</h2><p>Follow a note through the machine, in 8 small steps, and see what each algorithm does.</p></a>
   </nav>
   <section class="about">
     <h2>Why music?</h2>
-    <p>AIs that write text are everywhere, and it is hard to tell how good they are. Music speaks to everyone: a few seconds are enough to feel whether a model has understood something.</p>
-    <p>Robothoven is not meant to satisfy a music lover. It shows how far a small model can go: 7 million parameters, trained in 5 hours on a laptop. A language model guesses the next word. This one guesses the next note. The result is sometimes beautiful, sometimes clumsy.</p>
-    <p>Everything runs in your browser, free and without an account.</p>
-    <p class="credit">Portrait after Joseph Karl Stieler, 1820.</p>
+    <div>
+      <p>AIs that write text are everywhere, and it is hard to tell how good they are. Music speaks to everyone: a few seconds are enough to feel whether a model has understood something.</p>
+      <p>Robothoven is not meant to satisfy a music lover. It shows how far a small model can go. A language model guesses the next word. This one guesses the next note. The result is sometimes beautiful, sometimes clumsy.</p>
+    </div>
+    <div>
+      <p class="big">7 million parameters, trained in 5 hours on a laptop.</p>
+      <p>Everything runs in your browser, free and without an account.</p>
+      <p>The poster above is the opening of Beethoven’s Moonlight Sonata. Time turns clockwise, and low notes are near the centre.</p>
+    </div>
   </section>
 </main>
 <footer class="site"><div>
-  <p>Robothoven, a personal project by Matthieu Corbeau</p>
-  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+  <b>Robothoven</b>
+  <p>A personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="/composer">The Composer</a><a href="/automaton/">The Automaton</a><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
 </div></footer>
+<script type="module">
+import { arcs, fit } from './poster.js';
+// Moonlight Sonata, first nine bars: [bass notes, broken chords of three notes, melody as [beat, length, pitch]].
+const BARS = [
+  [[[0, 4, 37, 49]], [[56, 61, 64]]], [[[0, 4, 35, 47]], [[56, 61, 64]]],
+  [[[0, 2, 33, 45], [2, 2, 30, 42]], [[57, 61, 64], [57, 61, 64], [57, 62, 66], [57, 62, 66]]],
+  [[[0, 2, 32, 44], [2, 2, 32, 44]], [[56, 60, 66], [56, 61, 64], [56, 61, 63], [54, 60, 63]]],
+  [[[0, 4, 37, 44, 49]], [[52, 56, 61], [56, 61, 64], [56, 61, 64], [56, 61, 64]], [[3, .7, 68], [3.75, .25, 68]]],
+  [[[0, 4, 36, 44, 48]], [[56, 63, 66]], [[0, 3, 68], [3, .7, 68], [3.75, .25, 68]]],
+  [[[0, 4, 37, 49]], [[56, 61, 64]], [[0, 2, 68], [2, 2, 69]]],
+  [[[0, 2, 35, 47], [2, 2, 35, 47]], [[56, 59, 64], [56, 59, 64], [57, 59, 63], [57, 59, 63]], [[0, 2, 68], [2, 1, 66], [3, 1, 71]]],
+  [[[0, 4, 40, 52]], [[56, 59, 64]], [[0, 4, 64]]],
+];
+const BEAT = 30 / (BARS.length * 4), notes = BARS.flatMap(([bass, chords, tune = []], bar) => [
+  ...bass.flatMap(([at, length, ...pitches]) => pitches.map(p => [bar * 4 + at, length * .94, p, 100])),
+  ...Array.from({ length: 12 }, (_, i) => [bar * 4 + i / 3, .27, chords[(i / 3 | 0) % chords.length][i % 3], 70]),
+  ...tune.map(([at, length, p]) => [bar * 4 + at, length * .94, p, 120]),
+]).map(([at, length, p, v]) => [at * BEAT, length * BEAT, 30 + (p - 30) * 1.6, v]);   // spread out: this opening uses few notes
+const draw = () => {
+  const { g, w, h } = fit(document.getElementById('art')), narrow = innerWidth <= 800;
+  const r = narrow ? w * .47 : Math.min(w * .34, h * .56);
+  arcs(g, notes, { x: narrow ? w * .53 : w - r * .93, y: narrow ? w * .47 + 58 : h * .52, r, now: 11 });
+};
+new ResizeObserver(draw).observe(document.getElementById('art'));
+</script>
 </html>

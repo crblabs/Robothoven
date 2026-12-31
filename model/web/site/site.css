@@ -1,0 +1,27 @@
+/* Shared look of every page: a concert poster. One typeface, flat colour, square corners. The footer is in footer.css. */
+@font-face { font-family:Grotesk; src:url(/grotesk.woff2) format('woff2'); font-weight:400 900; font-display:swap; }
+:root { color-scheme:light; --ink:#111; --paper:#fff; --quiet:#666; --ground:#ff4a1c; --gutter:clamp(20px, 4vw, 52px); }
+* { box-sizing:border-box; min-width:0; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.5 Grotesk, Helvetica, Arial, sans-serif; overflow-x:clip; }
+h1, h2 { font-weight:800; line-height:1; letter-spacing:-.035em; margin:0; text-wrap:balance; }
+p { margin:0 0 14px; }
+a { color:inherit; text-underline-offset:4px; }
+button, .button { display:inline-block; font:700 17px/1.2 Grotesk, Helvetica, Arial, sans-serif; min-height:48px; padding:14px 22px; border:0; border-radius:0; background:#ececec; color:var(--ink); text-decoration:none; text-align:left; cursor:pointer; }
+button:hover, .button:hover { background:#dcdcdc; }
+button.main, .button.main, button[aria-pressed=true] { background:var(--ink); color:#fff; }
+button.main:hover, .button.main:hover { background:#3a3a3a; }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:3px solid; outline-offset:3px; }
+input[type=range] { -webkit-appearance:none; appearance:none; display:block; width:100%; height:44px; margin:0; background:none; cursor:pointer; }
+input[type=range]::-webkit-slider-runnable-track { height:4px; background:var(--ink); }
+input[type=range]::-moz-range-track { height:4px; background:var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:30px; height:30px; margin-top:-13px; border:0; border-radius:50%; background:var(--thumb, var(--ground)); }
+input[type=range]::-moz-range-thumb { width:30px; height:30px; border:0; border-radius:50%; background:var(--thumb, var(--ground)); }
+.menu { display:flex; flex-wrap:wrap; gap:0 26px; align-items:center; width:100%; padding:10px var(--gutter); }
+.menu a { padding:10px 0; text-decoration:none; }
+.menu .home { font-weight:800; margin-right:auto; }
+.menu a[aria-current] { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:7px; }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+@media (max-width:800px) { .split { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:420px) { .menu { gap:0 16px; font-size:16px; } }

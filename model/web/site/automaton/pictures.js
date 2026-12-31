@@ -1,26 +1,26 @@
 // Moving drawings, 360 x 200. PIC[name](v, kind) returns [svg, sentence]; v is the slider, from 0 to 1.
 // Everything follows the same eight notes: the start of the Ode to Joy.
 const TUNE = [64, 64, 65, 67, 67, 65, 64, 62], NAMES = ['E', 'E', 'F', 'G', 'G', 'F', 'E', 'D'];
-const K = '#1d2430', RED = '#8c1c2b', GREEN = '#2c6b4f', GREY = '#8b909a', PALE = '#ddd8cb';
+const K = '#111', RED = '#e03400', GREEN = '#0b7f5a', GREY = '#767676', PALE = '#dcdcdc';
 const X = i => 28 + i * 43.5, up = p => (p - 60) * 7;
 const text = (x, y, s, c = K, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c}">${s}</text>`;
-const box = (x, y, w, h, c, r = 4) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="${r}" fill="${c}"/>`;
-const bar = (x1, y1, x2, y2, c, w = 3) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const box = (x, y, w, h, c) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${c}"/>`;
+const bar = (x1, y1, x2, y2, c, w = 3) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
 const probs = a => { const m = Math.max(...a), e = a.map(x => Math.exp(x - m)), s = e.reduce((x, y) => x + y); return e.map(x => x / s); };
-const signed = (vals, x0, mid, c, step = 19, max = 62) => bar(x0 - 3, mid, x0 + vals.length * step - 4, mid, PALE, 2) + vals.map((v, i) => { const h = Math.min(max, Math.abs(v) * 26), over = Math.abs(v) * 26 > max; return box(x0 + i * step, v > 0 ? mid - h : mid, step - 5, h, over ? RED : c, 3); }).join('');
-const notes = (y, color) => TUNE.map((p, i) => box(X(i) - 15, y - up(p), 30, 11, color(i), 5)).join('');
+const signed = (vals, x0, mid, c, step = 19, max = 62) => bar(x0 - 3, mid, x0 + vals.length * step - 4, mid, PALE, 2) + vals.map((v, i) => { const h = Math.min(max, Math.abs(v) * 26), over = Math.abs(v) * 26 > max; return box(x0 + i * step, v > 0 ? mid - h : mid, step - 5, h, over ? RED : c); }).join('');
+const notes = (y, color) => TUNE.map((p, i) => box(X(i) - 15, y - up(p), 30, 11, color(i))).join('');
 const RAW = [.9, -.4, 1.3, .5, -.8, 1.6, .2, .7];
 
 const PIC = {
   intro() {
     const x = i => 26 + i * 38.5;
-    return [TUNE.map((n, i) => box(x(i) - 14, 120 - up(n), 28, 11, K, 5) + text(x(i), 160, NAMES[i], GREY)).join('') + box(x(8) - 15, 84, 30, 34, '#e3bf62', 7) + `<text x="${x(8)}" y="109" text-anchor="middle" style="fill:${RED};font-size:22px">?</text>`, 'Ode to Joy. Guess what comes next: that is exactly what the machine does.'];
+    return [TUNE.map((n, i) => box(x(i) - 14, 120 - up(n), 28, 11, K) + text(x(i), 160, NAMES[i], GREY)).join('') + box(x(8) - 15, 84, 30, 34, '#ffc400') + `<text x="${x(8)}" y="109" text-anchor="middle" style="fill:${RED};font-size:22px">?</text>`, 'Ode to Joy. Guess what comes next: that is exactly what the machine does.'];
   },
 
   numbers(v) {
     const i = Math.round(v * 4), p = [60, 62, 64, 65, 67][i], n = ['C', 'D', 'E', 'F', 'G'][i];
     const vals = Array.from({ length: 12 }, (_, k) => 1.9 * Math.sin((p - 60) * (.12 + .045 * k) + k * 1.9));
-    return [box(18, 88, 62, 24, K, 8) + `<text x="49" y="105" text-anchor="middle" style="fill:#fffdf8;font-size:16px">${n}</text>` + text(100, 107, '→') + signed(vals, 122, 100, '#b98a1e', 19, 80), `This is what ${n} looks like to the machine. Neighbouring notes get similar lists.`];
+    return [box(18, 88, 62, 24, K) + `<text x="49" y="105" text-anchor="middle" style="fill:#fff;font-size:16px">${n}</text>` + text(100, 107, '→') + signed(vals, 122, 100, '#e0a100', 19, 80), `This is what ${n} looks like to the machine. Neighbouring notes get similar lists.`];
   },
 
   listen(v, kind) {
@@ -35,8 +35,8 @@ const PIC = {
     const shift = Math.round(v * 8), y = 118; let s = notes(76, i => i === 2 || i === 5 ? RED : K);
     for (let i = 0; i < 8; i++) {
       const n = i + shift, on = i === 2 || i === 5;
-      if (kind === 'learned') s += n < 8 ? box(X(i) - 16, y - 16, 32, 32, '#8fb8d4', 8) + text(X(i), y + 5, n + 1) : `<rect x="${X(i) - 15}" y="${y - 15}" width="30" height="30" rx="8" fill="none" stroke="${RED}" stroke-width="2.5" stroke-dasharray="4 4"/>` + text(X(i), y + 5, '?', RED);
-      else if (kind === 'alibi') { const h = 44 * .7 ** (7 - i); s += box(X(i) - 12, y + 18 - h, 24, h, '#8fb8d4', 5); }
+      if (kind === 'learned') s += n < 8 ? box(X(i) - 16, y - 16, 32, 32, '#4b91ff') + text(X(i), y + 5, n + 1) : `<rect x="${X(i) - 15}" y="${y - 15}" width="30" height="30" fill="none" stroke="${RED}" stroke-width="2.5" stroke-dasharray="4 4"/>` + text(X(i), y + 5, '?', RED);
+      else if (kind === 'alibi') { const h = 44 * .7 ** (7 - i); s += box(X(i) - 12, y + 18 - h, 24, h, '#4b91ff'); }
       else { const a = n * .5 - Math.PI / 2; s += `<circle cx="${X(i)}" cy="${y}" r="17" fill="none" stroke="${on ? RED : GREY}" stroke-width="3"/>` + bar(X(i), y, X(i) + 12 * Math.cos(a), y + 12 * Math.sin(a), on ? RED : K, 4); }
       s += text(X(i), 164, n + 1, GREY);
     }
@@ -55,7 +55,7 @@ const PIC = {
   think(v, kind) {
     if (kind === 'experts') {
       const a = Math.round(v * 3); let s = `<circle cx="34" cy="100" r="14" fill="${RED}"/>`;
-      for (let i = 0; i < 4; i++) { const on = i === a || i === (a + 2) % 4, y = 10 + i * 47; s += bar(52, 100, 148, y + 19, on ? RED : PALE, on ? 5 : 2) + box(152, y, 180, 38, on ? '#dba6ba' : PALE, 8) + text(242, y + 24, on ? 'awake' : 'asleep', on ? K : GREY); }
+      for (let i = 0; i < 4; i++) { const on = i === a || i === (a + 2) % 4, y = 10 + i * 47; s += bar(52, 100, 148, y + 19, on ? RED : PALE, on ? 5 : 2) + box(152, y, 180, 38, on ? '#a684ff' : PALE) + text(242, y + 24, on ? 'awake' : 'asleep', on ? K : GREY); }
       return [s, 'Each note wakes two specialists. The others sleep.'];
     }
     const x = RAW.map(a => kind === 'gelu' ? a + v * 2 - 1 : a), open = i => kind === 'gelu' ? x[i] > 0 : Math.sin(i * 2.3 + v * 6) > -.2, h = a => Math.min(44, Math.abs(a) * 22);
@@ -68,9 +68,9 @@ const PIC = {
     const n = 1 + Math.round(v * 7), w = 322 / 8; let s = '';
     for (let i = 0; i < 8; i++) {
       const x = 20 + i * w, on = i < n;
-      if (!on) { s += box(x, 176, w - 5, 4, PALE, 2); continue; }
-      if (kind === 'none') s += box(x, 180 - 90 * .68 ** i, w - 5, 90 * .68 ** i, K, 3);
-      else { s += box(x, 90, w - 5, 90, K, 3); for (let j = 0; j <= i; j++) s += box(x, 82 - j * 8, w - 5, 6, ['#dd8f7c', '#8fb8d4', '#e3bf62', '#8fc2a2', '#dba6ba', '#b0a4d6', '#dfa56b', '#8c1c2b'][j], 2); }
+      if (!on) { s += box(x, 176, w - 5, 4, PALE); continue; }
+      if (kind === 'none') s += box(x, 180 - 90 * .68 ** i, w - 5, 90 * .68 ** i, K);
+      else { s += box(x, 90, w - 5, 90, K); for (let j = 0; j <= i; j++) s += box(x, 82 - j * 8, w - 5, 6, ['#ff4a1c', '#4b91ff', '#ffc400', '#14b184', '#ff74b1', '#a684ff', '#c9d400', '#5fd0e6'][j]); }
     }
     return [s + text(20, 195, `${n} layer${n > 1 ? 's' : ''}`, K, 'start'), kind === 'none' ? 'Without the direct path, the original note (in black) fades along the way.' : 'The original note (in black) stays intact. Each layer adds an idea.'];
   },
@@ -78,14 +78,14 @@ const PIC = {
   choose(v, kind) {
     const names = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], t = kind === 'topp' ? 1.05 : .25 + v * 2, p = probs([2.4, 1.5, 1.3, .3, .1, -.8, -1].map(a => a / t)), cut = kind === 'topp' ? .5 + v * .49 : 2; let sum = 0;
     PIC.p = p.map(a => { const keep = sum < cut; sum += a; return keep ? a : 0; });
-    return [p.map((a, i) => box(20 + i * 47, 168 - a * 150, 36, Math.max(3, a * 150), PIC.p[i] ? K : PALE, 5) + text(38 + i * 47, 188, names[i], PIC.p[i] ? K : GREY)).join(''),
+    return [p.map((a, i) => box(20 + i * 47, 168 - a * 150, 36, Math.max(3, a * 150), PIC.p[i] ? K : PALE) + text(38 + i * 47, 188, names[i], PIC.p[i] ? K : GREY)).join(''),
       kind === 'topp' ? PIC.p.every(Boolean) ? 'No note is ruled out. Turn the setting down.' : 'The pale notes are too unlikely: they are never played.' : t < .6 ? 'Careful: it almost always plays C.' : t > 1.6 ? 'Bold: anything can happen, even a wrong note.' : 'C is the most likely, but it can still surprise you.'];
   },
 
   learn(v, kind) {
     if (kind) {
       const raw = [1, .45, .2, .08].map(a => a ** (.4 + v)), h = { sgd: raw, adamw: raw.map(a => a ** .45), muon: raw.map(() => .8) }[kind];
-      return [text(180, 24, 'Size of the correction, for 4 settings') + h.map((a, i) => box(44 + i * 74, 184 - a * 140, 50, a * 140, '#b8762f', 6)).join(''), { sgd: 'The small ones barely move.', adamw: 'The small ones move too.', muon: 'Every direction moves by the same amount.' }[kind]];
+      return [text(180, 24, 'Size of the correction, for 4 settings') + h.map((a, i) => box(44 + i * 74, 184 - a * 140, 50, a * 140, '#1797b0')).join(''), { sgd: 'The small ones barely move.', adamw: 'The small ones move too.', muon: 'Every direction moves by the same amount.' }[kind]];
     }
     const x = 28 + 170 * (1 - .02 ** v), f = x => 165 - 130 * ((x - 205) / 185) ** 2; let d = '';
     for (let a = 20; a <= 345; a += 5) d += (d ? 'L' : 'M') + a + ' ' + f(a).toFixed(1);

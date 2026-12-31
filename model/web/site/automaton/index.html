@@ -6,21 +6,24 @@
 <link rel="icon" href="data:,">
 <title>The Automaton · Robothoven</title>
 <meta name="description" content="How an AI writes music: follow a note through the machine, step by step.">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" as="font" type="font/woff2" href="/grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/footer.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav class="menu" aria-label="Robothoven">
   <a class="home" href="/">Robothoven</a>
-  <a href="/composer">The Composer</a>
-  <a href="#start" aria-current="page">The Automaton</a>
+  <a href="/composer">Composer</a>
+  <a href="#start" aria-current="page">Automaton</a>
 </nav>
 <nav id="map" aria-label="Steps"></nav>
 <main id="screen"></main>
 <div id="nav"><button id="back">Back</button><button id="next" class="main">Next</button></div>
 <footer class="site"><div>
-  <p>Robothoven, a personal project by Matthieu Corbeau</p>
-  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+  <b>Robothoven</b>
+  <p>A personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="/composer">The Composer</a><a href="/automaton/">The Automaton</a><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
 </div></footer>
 <script src="pictures.js"></script>
 <script src="lesson.js"></script>

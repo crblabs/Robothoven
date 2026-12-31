@@ -4,27 +4,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Privacy · Robothoven</title>
+<link rel="preload" as="font" type="font/woff2" href="/grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/footer.css">
 <style>
-:root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
-@media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 ui-serif, Georgia, serif; }
-main { max-width:660px; margin:0 auto; padding:clamp(20px, 5vw, 40px) 20px 64px; }
-h1 { font-size:34px; font-weight:500; line-height:1.2; margin:12px 0 20px; letter-spacing:-.01em; }
-h2 { font-size:20px; font-weight:600; margin:36px 0 6px; }
-p, ul { margin:0 0 12px; } ul { padding-left:20px; } li { margin-bottom:6px; }
-a { color:var(--felt); overflow-wrap:anywhere; }
-button { font:inherit; padding:12px 20px; border-radius:4px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
-button:disabled { opacity:.45; cursor:default; }
-:focus-visible { outline:2px solid var(--felt); outline-offset:2px; }
-.box { border:1px solid var(--line); border-radius:4px; background:var(--roll); padding:16px 18px; margin:16px 0; }
-.box p:last-child { margin:0; } #number { font-family:ui-monospace, monospace; font-size:14px; overflow-wrap:anywhere; }
+.top { background:var(--ground); } .top h1 { font-size:clamp(54px, 7vw, 100px); letter-spacing:-.045em; padding:clamp(40px, 9vw, 120px) var(--gutter) 28px; }
+main { padding:40px var(--gutter) 64px; } main > * { max-width:42em; }
+h2 { font-size:26px; line-height:1.1; margin:40px 0 10px; }
+ul { margin:0 0 14px; padding-left:20px; } li { margin-bottom:6px; }
+main a { overflow-wrap:anywhere; }
+.box { background:#ececec; padding:20px 22px; margin:20px 0; }
+.box p:last-child { margin:0; } #number { font-weight:700; overflow-wrap:anywhere; } #erase { background:var(--ink); color:#fff; }
 .quiet { color:var(--quiet); font-size:15px; }
 </style>
-<main>
-  <a href="/">Back to Robothoven</a>
+<header class="top">
+  <nav class="menu" aria-label="Robothoven">
+    <a class="home" href="/">Robothoven</a>
+    <a href="/composer">Composer</a>
+    <a href="/automaton/">Automaton</a>
+  </nav>
   <h1>Privacy</h1>
+</header>
+<main>
   <p>Robothoven composes music directly on your device. You can listen to pieces and download them without an account. We keep the votes “I like it” and “I don’t like it”, and visit statistics that do not identify you.</p>
 
   <h2>Who is responsible</h2>
@@ -65,8 +66,9 @@ button:disabled { opacity:.45; cursor:default; }
   <p class="quiet">Last updated: 31 December 2026.</p>
 </main>
 <footer class="site"><div>
-  <p>Robothoven, a personal project by Matthieu Corbeau</p>
-  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+  <b>Robothoven</b>
+  <p>A personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="/composer">The Composer</a><a href="/automaton/">The Automaton</a><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
 </div></footer>
 <script type="module">
 const $ = id => document.getElementById(id), say = t => { $('done').textContent = t; $('done').hidden = false; };

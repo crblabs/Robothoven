@@ -1,19 +1,14 @@
-<!-- Shared menu, first child of <main>. aria-current="page" goes on the link of the page itself.
-     Uses the page's own --ink, --quiet and --felt. -->
-<style>
-.menu { display:flex; gap:20px; align-items:baseline; margin:0 0 24px; }
-.menu a { padding:10px 0; color:var(--quiet); font-size:16px; text-decoration:none; }
-.menu .home { color:var(--ink); font-size:20px; margin-right:auto; }
-.menu a[aria-current] { color:var(--ink); box-shadow:inset 0 -2px var(--felt); }
-</style>
+<!-- Shared menu, first element of <body> (inside <header> on the home page), styled by /site.css.
+     aria-current="page" goes on the link of the page itself. -->
 <nav class="menu" aria-label="Robothoven">
   <a class="home" href="/">Robothoven</a>
-  <a href="/composer" aria-current="page">The Composer</a>
-  <a href="/automaton/">The Automaton</a>
+  <a href="/composer" aria-current="page">Composer</a>
+  <a href="/automaton/">Automaton</a>
 </nav>
 
 <!-- Shared footer, last element of <body> on every page, styled by /footer.css. -->
 <footer class="site"><div>
-  <p>Robothoven, a personal project by Matthieu Corbeau</p>
-  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+  <b>Robothoven</b>
+  <p>A personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="/composer">The Composer</a><a href="/automaton/">The Automaton</a><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
 </div></footer>

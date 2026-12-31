@@ -15,77 +15,72 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Portrait of Beethoven, half painting, half robot">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" href="/grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/footer.css">
 <style>
-:root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
-@media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 ui-serif, Georgia, serif; }
-main { max-width:860px; margin:0 auto; padding:clamp(20px, 5vw, 40px) 20px 64px; }
-h1 { font-size:30px; line-height:1.2; font-weight:500; margin:0; letter-spacing:-.01em; }
-#state { color:var(--quiet); margin:4px 0 28px; min-height:1.5em; }
-canvas { display:block; width:100%; height:clamp(220px, 40vh, 340px); background:var(--roll); border:1px solid var(--line); border-radius:4px; cursor:pointer; }
-.bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:16px 0 28px; }
-button { font:inherit; padding:12px 20px; border-radius:4px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
-button.main { background:var(--felt); border-color:var(--felt); color:var(--paper); }
-button:disabled { opacity:.45; cursor:default; }
-:focus-visible { outline:2px solid var(--felt); outline-offset:2px; }
-a { color:var(--felt); }
-.set { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px; border-top:1px solid var(--line); padding-top:20px; }
-label { display:block; color:var(--quiet); font-size:14px; }
-select, input { width:100%; font:inherit; color:var(--ink); background:var(--roll); border:1px solid var(--line); border-radius:4px; padding:8px; margin-top:4px; }
-input[type=range] { padding:0; accent-color:var(--felt); }
-h2 { font-size:18px; font-weight:600; margin:36px 0 4px; }
-ol { list-style:none; margin:0; padding:0; }
-li { display:flex; gap:12px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:8px 0; }
-li button { padding:4px 14px; }
-.vote { display:flex; gap:12px; align-items:center; margin:-12px 0 28px; }
-.vote button { flex:none; }
-#forget { padding:0; border:0; font-size:inherit; color:var(--felt); text-decoration:underline; }
-.vote p { margin:0; color:var(--quiet); font-size:14px; }
-button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
-.menu { display:flex; gap:20px; align-items:baseline; margin:0 0 24px; }
-.menu a { padding:10px 0; color:var(--quiet); font-size:16px; text-decoration:none; }
-.menu .home { color:var(--ink); font-size:20px; margin-right:auto; }
-.menu a[aria-current] { color:var(--ink); box-shadow:inset 0 -2px var(--felt); }
-[hidden] { display:none !important; }
-.notes { margin-top:40px; color:var(--quiet); font-size:13px; }
+#sheet { background:var(--ground); }
+.stay { position:sticky; top:0; height:clamp(480px, 100svh - 66px, 900px); }   /* the poster stays in view when the settings are longer */
+#roll { position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
+.cap { position:absolute; inset:auto 24px 24px; display:flex; align-items:end; justify-content:space-between; gap:16px; pointer-events:none; }
+.cap h1 { font-size:clamp(36px, 4.6vw, 62px); line-height:.94; letter-spacing:-.04em; overflow-wrap:anywhere; }
+.cap span { display:block; }
+#play { flex:none; min-height:54px; background:#fff; min-width:8em; text-align:center; pointer-events:auto; }
+.desk { padding:28px var(--gutter) 44px; display:flex; flex-direction:column; gap:22px; }
+#picks { display:flex; flex-wrap:wrap; gap:0 22px; min-height:2.3em; font-size:clamp(34px, 4vw, 52px); }
+#picks button { min-height:44px; padding:0; background:none; color:#767676; font-size:inherit; font-weight:800; line-height:1.14; letter-spacing:-.04em; }
+#picks button:hover, #picks button[aria-pressed=true] { color:var(--ink); }
+label { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 16px; font-weight:700; }
+select { flex:1 1 200px; font:500 17px/1.2 Grotesk, Helvetica, Arial, sans-serif; color:var(--ink); background:#ececec; border:0; border-radius:0; min-height:48px; padding:0 14px; }
+#make { width:100%; font-size:27px; font-weight:800; letter-spacing:-.025em; padding:24px; }
+#state { margin:-8px 0 0; color:var(--quiet); min-height:1.5em; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.row p { margin:0; flex:1 1 100%; color:var(--quiet); }
+#past h2 { font-size:26px; margin-bottom:12px; }
+ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:16px 12px; }
+li button { display:block; width:100%; padding:0; background:none; font-size:15px; font-weight:500; } li button:hover { background:none; text-decoration:underline; }
+li canvas { display:block; width:100%; aspect-ratio:1; margin-bottom:6px; }
+.notes { margin:auto 0 0; padding-top:12px; color:var(--quiet); font-size:14px; }
+#forget { min-height:0; padding:0; background:none; font-size:inherit; font-weight:500; text-decoration:underline; }
+@media (max-width:800px) { .stay { position:relative; height:min(118vw, 640px); } .desk { padding-top:24px; } }
 </style>
-<main>
-  <nav class="menu" aria-label="Robothoven">
-    <a class="home" href="/">Robothoven</a>
-    <a href="/composer" aria-current="page">The Composer</a>
-    <a href="/automaton/">The Automaton</a>
-  </nav>
-  <h1>Compose a piano piece</h1>
-  <p id="state" role="status">Loading…</p>
-  <canvas id="roll" aria-label="Notes of the piece. Click to move."></canvas>
-  <div class="bar">
+<nav class="menu" aria-label="Robothoven">
+  <a class="home" href="/">Robothoven</a>
+  <a href="/composer" aria-current="page">Composer</a>
+  <a href="/automaton/">Automaton</a>
+</nav>
+<main class="split">
+  <section id="sheet" aria-label="The piece"><div class="stay">
+    <canvas id="roll" role="img" aria-label="The piece drawn as arcs, one per note. Click to move."></canvas>
+    <div class="cap"><h1 id="name">Compose a piano piece</h1><button id="play" disabled>Play</button></div>
+  </div></section>
+  <section class="desk" aria-label="Settings">
+    <div id="picks" role="group" aria-label="Style"></div>
+    <label>All styles <select id="composer"></select></label>
+    <div><label for="temperature">Boldness <span id="tv">1.05</span></label><input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="1.05"></div>
     <button class="main" id="make" disabled>Compose 30 seconds</button>
-    <button id="play" disabled>Play</button>
-    <a id="midi" download hidden>Download the MIDI</a>
-  </div>
-  <div class="vote" id="vote" hidden>
-    <button id="like" aria-pressed="false">I like it</button>
-    <button id="dislike" aria-pressed="false">I don’t like it</button>
-    <p id="voted" role="status"></p>
-  </div>
-  <div class="vote" id="link" hidden>
-    <p>Link your votes together on this device? We keep a random number on it, without your name. <a href="privacy">Learn more</a></p>
-    <button id="yes">Yes</button> <button id="no">No</button>
-  </div>
-  <div class="set">
-    <label>Style <select id="composer"></select></label>
-    <label>Boldness: <span id="tv">1.05</span> <input id="temperature" type="range" min="0.7" max="1.2" step="0.05" value="1.05"></label>
-  </div>
-  <section id="past" hidden><h2>Pieces from this visit</h2><ol id="list"></ol></section>
-  <p class="notes">Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The music is composed on your device, by a model with 7 million parameters. If you vote, we store the piece, its settings and a random visit number. <button id="forget" hidden>Stop linking my votes on this device</button></p>
+    <p id="state" role="status">Loading…</p>
+    <div class="row" id="vote" hidden>
+      <button id="like" aria-pressed="false">I like it</button>
+      <button id="dislike" aria-pressed="false">I don’t like it</button>
+      <p id="voted" role="status"></p>
+    </div>
+    <div class="row" id="link" hidden>
+      <p>Link your votes together on this device? We keep a random number on it, without your name. <a href="privacy">Learn more</a></p>
+      <button id="yes">Yes</button> <button id="no">No</button>
+    </div>
+    <div class="row" id="keep" hidden><a class="button" id="midi" download>Download the MIDI</a><button id="save">Save the poster</button></div>
+    <section id="past" hidden><h2>Pieces from this visit</h2><ol id="list"></ol></section>
+    <p class="notes">Sound: Salamander Grand Piano, Alexander Holm, CC BY 3.0. The music is composed on your device, by a model with 7 million parameters. If you vote, we store the piece, its settings and a random visit number. <button id="forget" hidden>Stop linking my votes on this device</button></p>
+  </section>
 </main>
 <footer class="site"><div>
-  <p>Robothoven, a personal project by Matthieu Corbeau</p>
-  <nav aria-label="About this site"><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
+  <b>Robothoven</b>
+  <p>A personal project by Matthieu Corbeau</p>
+  <nav aria-label="About this site"><a href="/composer">The Composer</a><a href="/automaton/">The Automaton</a><a href="https://github.com/crblabs/Robothoven">Code on GitHub</a><a href="/privacy">Privacy</a></nav>
 </div></footer>
 <script type="module">
+import { FEATURED, arcs, fit, ground, moment, rings, surname } from './poster.js';
 const $ = id => document.getElementById(id), say = t => $('state').textContent = t;
 const audio = new AudioContext(), out = audio.createDynamicsCompressor(), samples = [];
 out.connect(audio.destination);
@@ -119,12 +114,12 @@ const position = () => playing ? Math.min(offset + Math.max(audio.currentTime - 
 function stop() {
   offset = position(); playing = false;
   voices.forEach(v => { try { v.stop(); } catch {} }); voices = [];
-  $('play').textContent = 'Play'; draw();
+  draw();
 }
 async function play(from = 0) {
   stop(); await audio.resume();
   offset = from; startedAt = audio.currentTime + .08; playing = true; next = 0;
-  $('play').textContent = 'Stop'; schedule(); draw();
+  schedule(); draw();
 }
 function schedule() {                 // hands notes to the audio clock a little ahead of time
   if (!playing) return;
@@ -136,22 +131,28 @@ function schedule() {                 // hands notes to the audio clock a little
   }
   if (now >= total()) { stop(); offset = 0; } else setTimeout(schedule, 200);
 }
+let loaded = 0;                         // part of the model already downloaded
+const layout = (w, h) => { const r = Math.min(w * .45, (h - 170) / 2); return { x: w / 2, y: (h - 130) / 2, r }; };
+const clock = t => `0:${String(Math.floor(t)).padStart(2, '0')}`;
 function draw() {
-  const c = $('roll'), d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'), css = getComputedStyle(document.documentElement);
-  if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
-  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-  const ink = css.getPropertyValue('--ink'), felt = css.getPropertyValue('--felt'), line = css.getPropertyValue('--line');
-  if (piece) {
-    const x = t => 10 + t / total() * (w - 20), y = p => h - 10 - (p - 21) / 87 * (h - 20), now = position();
-    g.fillStyle = line; for (let s = 5; s < total(); s += 5) g.fillRect(x(s), 0, 1, h);
-    for (const [start, length, pitch, velocity] of piece.notes) {
-      const on = now >= start && now < start + length && (playing || offset);
-      g.globalAlpha = on ? 1 : .25 + .65 * velocity / 127; g.fillStyle = on ? felt : ink;
-      g.fillRect(x(start), y(pitch) - 1.5, Math.max(x(start + length) - x(start) - 1, 2), 3);
-    }
-    g.globalAlpha = 1; g.fillStyle = felt; g.fillRect(x(now), 0, 1.5, h);
-  }
+  const { g, w, h } = fit($('roll')), now = position();
+  if (piece) arcs(g, piece.notes, { ...layout(w, h), total: total(), now }); else rings(g, { ...layout(w, h), part: loaded });
+  $('play').textContent = (playing ? 'Pause ' : 'Play ') + (piece ? clock(now) : '');
   if (playing) requestAnimationFrame(draw);
+}
+function dress() {                      // colour and title of the poster
+  const last = piece ? piece.last : surname($('composer').selectedOptions[0]?.dataset.name ?? 'Beethoven'), lines = piece ? [last, `No. ${piece.seed}`] : ['Compose a piano piece'];
+  document.documentElement.style.setProperty('--ground', ground(last));
+  $('name').replaceChildren(...lines.map(t => { const line = document.createElement('span'); line.textContent = t; return line; }));
+}
+function savePoster() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), p = piece; c.width = 1200; c.height = 1500;
+  g.fillStyle = ground(p.last); g.fillRect(0, 0, 1200, 1500);
+  arcs(g, p.notes, { x: 600, y: 610, r: 530, total: total() });
+  g.fillStyle = '#111'; g.letterSpacing = '-4px'; g.font = '800 112px Grotesk, Helvetica, Arial, sans-serif';
+  g.fillText(p.last, 56, 1330, 1088); g.fillText(`No. ${p.seed}`, 56, 1436);
+  g.letterSpacing = '0px'; g.font = '700 28px Grotesk, Helvetica, Arial, sans-serif'; g.textAlign = 'right'; g.fillText('robothoven.crblabs.com', 1144, 1436);
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); });
 }
 function midi(notes) {                 // same file as write_midi: 1 tick = 1 ms
   const events = notes.flatMap(([s, d, p, v]) => [[s, 1, p, v], [s + d, 0, p, 0]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = [];
@@ -201,16 +202,16 @@ $('no').onclick = () => link(false); $('forget').onclick = () => link(false); $(
 $('like').onclick = () => vote(1); $('dislike').onclick = () => vote(-1);
 function show(p) {
   stop(); offset = 0; waiting = false; piece = p;
-  $('play').disabled = !p.notes.length; $('midi').hidden = composing || !p.notes.length;
+  $('play').disabled = !p.notes.length; $('keep').hidden = composing || !p.notes.length;
   if (!composing) { p.url ??= URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid'; say(`${p.title} · ${p.notes.length} notes`); }
-  showVote(); draw();
+  dress(); showVote(); draw();
 }
 const composer = new Worker('composer.js', { type: 'module' });
 let resolveReady, rejectReady, begun = 0;
 const modelReady = new Promise((ok, no) => { resolveReady = ok; rejectReady = no; });
 composer.onerror = () => rejectReady(Error('this browser cannot run the model'));
 composer.onmessage = ({ data }) => {
-  if (data.progress !== undefined) { if (!composing) say(`Downloading the model: ${Math.round(data.progress * 100)}%`); }
+  if (data.progress !== undefined) { loaded = data.progress; if (!composing) { say(`Downloading the model: ${Math.round(loaded * 100)}%`); draw(); } }
   else if (data.ready) { model = data.model; resolveReady(data.ready); }
   else if (data.error) { if (composing) { composing = busy = false; $('make').disabled = false; stop(); say('The composition failed: ' + data.error); } else rejectReady(Error(data.error)); }
   else if (data.notes) {
@@ -222,33 +223,42 @@ composer.onmessage = ({ data }) => {
 };
 function finish() {
   const p = piece, resume = waiting, fresh = !playing && !offset; composing = busy = false; waiting = false; $('make').disabled = false;
-  p.url = URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('midi').hidden = !p.notes.length; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid';
+  p.url = URL.createObjectURL(midi(p.notes)); $('midi').href = p.url; $('keep').hidden = !p.notes.length; $('midi').download = p.title.replace(/[^\p{L}\d]+/gu, '-') + '.mid';
   say(`${p.title} · ${p.notes.length} notes`);
-  const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button');
-  t.textContent = p.title; b.textContent = 'Play'; b.onclick = () => { if (!busy) { show(p); play(); } };
+  const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button'), c = document.createElement('canvas');
+  c.width = c.height = 320; c.style.background = ground(p.last); arcs(c.getContext('2d'), p.notes, { x: 160, y: 160, r: 144, total: total() });
+  t.textContent = `${p.last} ${p.seed}`; b.setAttribute('aria-label', `Play ${p.title}`); b.onclick = () => { if (!busy) { show(p); play(); } };
   p.mark = document.createElement('span'); t.append(p.mark);
-  li.append(t, b); $('list').prepend(li); $('past').hidden = false; showVote();
+  b.append(c, t); li.append(b); $('list').prepend(li); $('past').hidden = false; showVote();
   if (p.notes.length && (resume || fresh)) play(offset); else draw();
 }
 $('make').onclick = () => {
   if (busy) return;
   busy = true; $('make').disabled = true; audio.resume();
   const seed = Math.floor(Math.random() * 1e6), name = $('composer').selectedOptions[0].text;
-  const settings = { seed, composer: +$('composer').value, temperature: +$('temperature').value };
+  const last = surname($('composer').selectedOptions[0].dataset.name), settings = { seed, composer: +$('composer').value, temperature: +$('temperature').value };
   composing = true; begun = performance.now();
-  show({ title: `${name}, no. ${seed}`, notes: [], ...settings }); say('Composing…');
+  show({ title: `${name}, no. ${seed}`, last, notes: [], ...settings }); say('Composing…');
   composer.postMessage(settings);
 };
 $('play').onclick = () => playing ? stop() : play(offset >= total() - .1 ? 0 : offset);
-$('roll').onclick = e => { if (piece) { const r = $('roll').getBoundingClientRect(); play(Math.max(0, Math.min((e.clientX - r.left - 10) / (r.width - 20), 1)) * total()); } };
+$('roll').onclick = e => { if (piece) { const r = $('roll').getBoundingClientRect(); const { x, y } = layout(r.width, r.height); play(moment(e.clientX - r.left - x, e.clientY - r.top - y) * total()); } };
+$('save').onclick = savePoster;
+$('composer').onchange = pick;
+function pick() {
+  for (const b of $('picks').children) b.setAttribute('aria-pressed', b.value === $('composer').value);
+  if (!piece) dress();
+}
 $('temperature').oninput = e => $('tv').textContent = (+e.target.value).toFixed(2);
-addEventListener('resize', draw); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
-draw();
+new ResizeObserver(() => draw()).observe($('roll'));
 try {
-  const [composers] = await Promise.all([modelReady, loadPiano().catch(() => { throw Error('sons du piano introuvables'); })]);
+  const [composers] = await Promise.all([modelReady, loadPiano().catch(() => { throw Error('piano sounds not found'); })]);
   const names = Object.keys(composers).sort((a, b) => a.localeCompare(b));
-  $('composer').replaceChildren(...names.map(n => new Option(pretty(n), composers[n])));
+  $('composer').replaceChildren(...names.map(n => { const o = new Option(pretty(n), composers[n]); o.dataset.name = n; return o; }));
   $('composer').value = composers[names.find(n => n.startsWith('Beethoven')) ?? names[0]];
+  const find = last => names.find(n => n.startsWith(last + ',_Johann_S')) ?? names.find(n => surname(n) === last);
+  $('picks').replaceChildren(...FEATURED.filter(find).map(last => { const b = document.createElement('button'); b.textContent = last; b.value = composers[find(last)]; b.onclick = () => { $('composer').value = b.value; pick(); }; return b; }));
+  loaded = 1; pick(); draw();
   $('make').disabled = false; say('Ready.');
 } catch (e) { say(`Loading failed: ${e.message}. Reload the page to try again.`); }
 </script>
