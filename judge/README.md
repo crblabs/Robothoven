@@ -11,11 +11,10 @@ The score of a piece is the product of both probabilities. Neither is enough alo
 ```bash
 cd judge
 PY=../model/.venv/bin/python
-START="--start ../model/runs/base-7M/step0096189.safetensors --lr 1.5e-4 --batch 16 --every 250"
-$PY train.py composer $START --steps 5000 --out out/composer-v2.safetensors
+$PY train.py composer --start ../model/runs/base-7M/step0096189.safetensors --lr 1.5e-4 --batch 16 --every 250 --steps 5000 --out out/composer-v2.safetensors
 $PY make_fakes.py ../model/runs/base-7M/step0096189.safetensors ../model/runs/base-7M/step0052376.safetensors --n 2880 --out out/fakes-7M.npz
-$PY train.py real --fakes out/fakes-7M.npz $START --steps 3000 --out out/real-v2.safetensors
-$PY evaluate.py --fakes out/fakes-7M.npz --composer out/composer-v2.safetensors --real out/real-v2.safetensors
+$PY train.py real --fakes out/fakes-7M.npz --start ../model/runs/base-7M/step0096189.safetensors --lr 1.5e-4 --batch 16 --every 250 --steps 3000 --out out/real-v2.safetensors
+$PY evaluate.py --fakes out/fakes-7M.npz --composer out/composer-v2.safetensors --real out/real-v2.safetensors --out out/report-v2.json
 $PY score.py ../model/pieces/*.mid        # score any MIDI file
 ```
 
