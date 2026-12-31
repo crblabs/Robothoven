@@ -11,6 +11,8 @@ tokens/
 *.safetensors
 model/web/site/model.bin
 model/web/site/model.json
+model/web/site/judge.bin
+model/web/site/judge.json
 
 # Runs, logs and generated audio
 runs/
