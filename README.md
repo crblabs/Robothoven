@@ -8,6 +8,7 @@ A small transformer that writes piano music note by note, and the site where it 
 - `model/`: the model, its training code (MLX, for Apple silicon) and a local page to try it. See `model/README.md`.
 - `model/web/`: the site, the WebAssembly engine that runs the model in the browser, and the Worker that receives votes.
 - `prep/`: turns the datasets into the note store used for training: cleaning, duplicates, and train, validation and test splits.
+- `judge/`: two small models that score a passage: who composed it, and is it real or generated? See `judge/README.md`.
 - `robothoven/`: scripts for the artwork.
 
 ## What is not here
