@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Privacy · Robothoven</title>
+<style>
+:root { --paper:#f4f1ea; --ink:#1d2430; --quiet:#626a76; --line:#cfc9bb; --felt:#8c1c2b; --roll:#fffdf8; }
+@media (prefers-color-scheme: dark) { :root { --paper:#171a20; --ink:#ece8de; --quiet:#9aa1ad; --line:#363c47; --felt:#e0707e; --roll:#1e222a; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 ui-serif, Georgia, serif; }
+main { max-width:660px; margin:0 auto; padding:clamp(20px, 5vw, 40px) 20px 64px; }
+h1 { font-size:34px; font-weight:500; line-height:1.2; margin:12px 0 20px; letter-spacing:-.01em; }
+h2 { font-size:20px; font-weight:600; margin:36px 0 6px; }
+p, ul { margin:0 0 12px; } ul { padding-left:20px; } li { margin-bottom:6px; }
+a { color:var(--felt); overflow-wrap:anywhere; }
+button { font:inherit; padding:12px 20px; border-radius:4px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:2px solid var(--felt); outline-offset:2px; }
+.box { border:1px solid var(--line); border-radius:4px; background:var(--roll); padding:16px 18px; margin:16px 0; }
+.box p:last-child { margin:0; } #number { font-family:ui-monospace, monospace; font-size:14px; overflow-wrap:anywhere; }
+.quiet { color:var(--quiet); font-size:15px; }
+</style>
+<main>
+  <a href="/">Back to Robothoven</a>
+  <h1>Privacy</h1>
+  <p>Robothoven composes music directly on your device. You can listen to pieces and download them without an account, and without us storing anything about you. We only keep the votes “I like it” and “I don’t like it”.</p>
+
+  <h2>Who is responsible</h2>
+  <p>Matthieu Corbeau, at <a href="mailto:matthieu.corbeau@crblabs.com">matthieu.corbeau@crblabs.com</a>. Robothoven is a personal, non-commercial project.</p>
+
+  <h2>What we store when you vote</h2>
+  <ul>
+    <li>Your vote, with the notes of the piece, the style, the boldness and the version of the model.</li>
+    <li>The date and time, to the minute.</li>
+    <li>A visit number, drawn at random each time the page opens. It is not kept on your device.</li>
+    <li>Only if you answer “Yes”: a device number, drawn at random and kept in your browser, which links your votes from one visit to the next.</li>
+  </ul>
+  <p>We do not store your name, your email address, your IP address or the model of your device.</p>
+
+  <h2>Why, and on what legal basis</h2>
+  <p>The votes help us understand which pieces people like, compare votes between visits or devices, and improve the model. We store the vote and the visit number on the basis of our legitimate interest in improving Robothoven. We store the device number on the basis of your consent, which you can withdraw at any time.</p>
+
+  <h2>How long</h2>
+  <p>The visit number and the device number are erased from our database after 12 months. The vote and the piece remain, with nothing that links them to you. In your browser, the device number stays until you erase it.</p>
+
+  <h2>Who has access</h2>
+  <p>The person responsible for the site, and Cloudflare, which hosts it for us. The votes are stored in the European Union. Cloudflare is an American company: if data leaves the Union, its contract provides for the European Commission’s standard contractual clauses. Nothing is sold or used for advertising.</p>
+  <p>To show the site and protect it from bots, Cloudflare processes your IP address and may set a technical security cookie. When you vote, your address is also used, for one minute, to limit the number of votes sent.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask to see, correct or erase your data, to limit its use, to receive it in a reusable format, or to object to its use, by writing to the address above. Include your device number: without it, we cannot tell which votes are yours. You can also complain to your data protection authority, which in France is the <a href="https://www.cnil.fr/en">CNIL</a>.</p>
+  <div class="box">
+    <p id="none">No device number is kept in this browser.</p>
+    <div id="some" hidden>
+      <p>Your device number: <span id="number"></span></p>
+      <p><button id="erase">Erase my votes and this number</button></p>
+    </div>
+    <p id="done" role="status" hidden></p>
+  </div>
+  <p class="quiet">Last updated: 31 December 2026.</p>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id), say = t => { $('done').textContent = t; $('done').hidden = false; };
+let device = null;
+try { device = localStorage.getItem('appareil'); } catch {}
+if (device && device !== 'non') { $('none').hidden = true; $('some').hidden = false; $('number').textContent = device; }
+$('erase').onclick = async () => {
+  $('erase').disabled = true;
+  try {
+    const r = await fetch('/api/forget', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device }) });
+    if (!r.ok) throw Error(r.status);
+    const { erased } = await r.json();
+    localStorage.setItem('appareil', 'non'); $('some').hidden = true;
+    say(erased ? `Done: ${erased} vote${erased > 1 ? 's' : ''} erased, and the number too.` : 'Done: no vote was linked to this number, which is now erased.');
+  } catch { $('erase').disabled = false; say('The votes could not be erased. Try again in a moment, or write to us.'); }
+};
+</script>
+</html>

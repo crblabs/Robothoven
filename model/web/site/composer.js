@@ -1,7 +1,7 @@
 // Background thread: downloads the model once, then composes on request.
 import { compose, loadModel } from './engine.js';
 
-const get = async url => { const r = await fetch(url); if (!r.ok) throw Error(`${url} : ${r.status}`); return r; };
+const get = async url => { const r = await fetch(url); if (!r.ok) throw Error(`${url}: ${r.status}`); return r; };
 async function download(url, size) {
   const reader = (await get(url)).body.getReader(), out = new Uint8Array(size);
   let at = 0, shown = 0;
@@ -11,7 +11,7 @@ async function download(url, size) {
     out.set(value, at); at += value.length;
     if (at - shown > size / 50) { shown = at; postMessage({ progress: at / size }); }
   }
-  if (at !== size) throw Error('téléchargement incomplet');
+  if (at !== size) throw Error('incomplete download');
   return out.buffer;
 }
 const model = (async () => {
