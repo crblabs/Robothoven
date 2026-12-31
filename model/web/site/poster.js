@@ -6,12 +6,12 @@ export const FEATURED = Object.keys(GROUNDS);
 export const surname = name => name.split(',')[0].replaceAll('_', ' ');
 export const ground = last => GROUNDS[last] ?? Object.values(GROUNDS)[[...last].reduce((n, c) => n + c.charCodeAt(0), 0) % FEATURED.length];
 
-export function arcs(g, notes, { x, y, r, total = 30, now = 0, ink = '#111', played = '#fff' }) {
+export function arcs(g, notes, { x, y, r, total = 30, now = 0, ink = '#111', played = '#fff', inner = .13 }) {
   const angle = t => t / total * TURN - Math.PI / 2;
   for (const [start, length, pitch, velocity] of notes) {
     const on = now > start, sounding = on && now < start + length;
     g.beginPath();
-    g.arc(x, y, r * (.13 + .87 * (pitch - 24) / 80), angle(start), angle(start + Math.min(Math.max(length, .16), 4)));
+    g.arc(x, y, r * (inner + (1 - inner) * (pitch - 24) / 80), angle(start), angle(start + Math.min(Math.max(length, .16), 4)));
     g.strokeStyle = on ? played : ink;
     g.lineWidth = r * (.008 + .032 * (velocity / 127) ** 1.5) * (sounding ? 1.7 : 1);
     g.stroke();
