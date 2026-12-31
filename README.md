@@ -1,5 +1,7 @@
 # Robothoven
 
+![Portrait of Beethoven, half painting, half robot](robothoven/robothoven-portrait.png)
+
 A small transformer that writes piano music note by note, and the site where it plays:
 <https://robothoven.crblabs.com>. Personal, non-commercial project.
 
@@ -22,4 +24,5 @@ A small transformer that writes piano music note by note, and the site where it 
 2. Run `python build.py` in `prep/`. It writes `data/prepared/`, and stops if all its processes together pass 12 GB (`prep/guard.py`).
 3. Run `python train.py` in `model/`. `model/README.md` has the commands. Every run starts with a memory limit (`model/guard.py`).
 
+The portrait at the top is a montage made from Joseph Karl Stieler's painting of Beethoven (1820, public domain).
 The licences of the sounds, the font and the pictures are in `THIRD_PARTY.md`.
